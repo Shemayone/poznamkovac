@@ -49,3 +49,13 @@ jobs:
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         with: { name: apk, path: app/build/app/outputs/flutter-apk/app-release.apk }
+  ios:
+    needs: appka
+    runs-on: macos-latest
+    defaults: { run: { working-directory: app } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: 3.50.4, cache: true }
+      # Bez podpisu: ověří, že se appka pro iPhone sestaví. Nainstalovat takhle nejde.
+      - run: flutter build ios --release --no-codesign

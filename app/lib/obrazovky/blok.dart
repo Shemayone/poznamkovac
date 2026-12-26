@@ -6,6 +6,7 @@ import '../main.dart';
 import '../prvky/pozadi.dart';
 import '../prvky/prvky.dart';
 import '../prvky/vzhled.dart';
+import 'eknihy.dart';
 import 'pridat.dart';
 import 'uvod.dart';
 import 'zdroj.dart';
@@ -145,6 +146,7 @@ class _BlokObrazovkaState extends State<BlokObrazovka> {
               child: SelectableText(blok.popis, style: const TextStyle(fontSize: 15, height: 1.5)),
             ),
           if (pole.isNotEmpty) ...[_Pole(pole), const SizedBox(height: 22)],
+          if (blok.jeKniha) EknihaUKnihy(blok),
           const _Titulek('Nadbloky', ikona: Icons.arrow_upward),
           _cipy(sklad.nadbloky(blok.id), 'Nadblok', () => _pridejNadblok(blok)),
           const _Titulek('Podbloky', ikona: Icons.arrow_downward),

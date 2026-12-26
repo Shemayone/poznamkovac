@@ -9,6 +9,7 @@ import '../prvky/pozadi.dart';
 import '../prvky/prvky.dart';
 import '../prvky/vzhled.dart';
 import 'blok.dart';
+import 'eknihy.dart';
 
 enum Zalozka { zdroj, kniha, blok }
 
@@ -572,6 +573,8 @@ class _KnihaFormularState extends State<KnihaFormular> {
   List<String> _nedostupne = const [];
   NalezenaKniha? _vybrana;
   var _rucne = false;
+  var _iEknihu = true;
+  var _stahuje = false;
   var _hleda = false;
   String? _chyba;
 
@@ -628,6 +631,13 @@ class _KnihaFormularState extends State<KnihaFormular> {
 
   Widget _udaje() {
     final k = _vybrana;
+    final e = k?.ekniha;
+    if (_stahuje) {
+      return Semantics(
+        liveRegion: true,
+        child: const Padding(padding: EdgeInsets.all(24), child: Text('Kniha je uložená. Stahuji k ní EPUB…')),
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -643,6 +653,22 @@ class _KnihaFormularState extends State<KnihaFormular> {
           ),
         ),
         const SizedBox(height: 8),
+        if (e != null && e.keStazeni)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 18),
+            child: Material(
+              color: Barvy.svetleZelena,
+              borderRadius: BorderRadius.circular(18),
+              clipBehavior: Clip.antiAlias,
+              child: CheckboxListTile(
+                value: _iEknihu,
+                onChanged: (v) => setState(() => _iEknihu = v ?? false),
+                title: const Text('Stáhnout i EPUB zdarma', style: TextStyle(fontWeight: FontWeight.w700)),
+                subtitle: Text('${e.nazev}, ${e.zdroj}', style: drobny),
+                controlAffinity: ListTileControlAffinity.leading,
+              ),
+            ),
+          ),
         BlokFormular(
           typ: typKniha,
           nazev: k?.nazev ?? '',
@@ -652,10 +678,24 @@ class _KnihaFormularState extends State<KnihaFormular> {
             poleRok: k?.rok ?? '',
             poleIsbn: k?.isbn ?? '',
           },
-          hotovo: widget.hotovo,
+          hotovo: (id) => e != null && e.keStazeni && _iEknihu ? _stahniEknihu(id, e) : widget.hotovo(id),
         ),
       ],
     );
+  }
+
+  /// Kniha už je uložená, takže nepovedené stažení nic nepokazí. Zkusit znovu jde na její stránce.
+  Future<void> _stahniEknihu(String id, Ekniha e) async {
+    setState(() => _stahuje = true);
+    var zprava = 'E-kniha je stažená.';
+    try {
+      await SkladScope.cti(context).stahniEknihu(id, e.id);
+    } on ChybaServeru catch (x) {
+      zprava = x.text;
+    }
+    if (!mounted) return;
+    hlaska(context, zprava);
+    widget.hotovo(id);
   }
 
   Future<void> _hledej() async {
@@ -711,6 +751,7 @@ class _Nalezena extends StatelessWidget {
                 Text(kniha.nazev, style: nadpis.copyWith(color: Barvy.text)),
                 if (kniha.autori.isNotEmpty) Text(kniha.autori.join(', ')),
                 Text([...vydani.where((v) => v.isNotEmpty), kniha.zdroj].join(' · '), style: drobny),
+                if (kniha.ekniha case final e?) StitekEknihy(e),
               ],
             ),
           ),

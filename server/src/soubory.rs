@@ -44,6 +44,36 @@ impl Soubory {
             Err(Chyba::nova(StatusCode::BAD_REQUEST, "neplatný otisk souboru"))
         }
     }
+
+    /// Uloží data pod jejich otisk. Vrátí false, když tam už byla.
+    async fn prijmi(&self, telo: Body, otisk: &str) -> Result<bool, Chyba> {
+        let cil = self.cesta(otisk)?;
+        if tokio::fs::try_exists(&cil).await? {
+            return Ok(false);
+        }
+        let cast = self.slozka.join(format!("{}.cast", self.poradi.fetch_add(1, Ordering::Relaxed)));
+        match zapis(telo, &cast, otisk).await {
+            Ok(()) => {
+                tokio::fs::rename(&cast, &cil).await?;
+                Ok(true)
+            }
+            Err(e) => {
+                let _ = tokio::fs::remove_file(&cast).await;
+                Err(e)
+            }
+        }
+    }
+
+    /// Uloží soubor, který server sám stáhl, a vrátí jeho otisk.
+    pub(crate) async fn uloz(&self, data: Vec<u8>) -> Result<String, Chyba> {
+        let otisk = hex(&Sha256::digest(&data));
+        self.prijmi(Body::from(data), &otisk).await?;
+        Ok(otisk)
+    }
+}
+
+fn hex(bajty: &[u8]) -> String {
+    bajty.iter().map(|b| format!("{b:02x}")).collect()
 }
 
 pub(crate) async fn stahni(
@@ -69,22 +99,8 @@ pub(crate) async fn nahraj(
     Path(otisk): Path<String>,
     telo: Body,
 ) -> Result<StatusCode, Chyba> {
-    let cil = stav.soubory.cesta(&otisk)?;
-    if tokio::fs::try_exists(&cil).await? {
-        return Ok(StatusCode::OK);
-    }
-    let cast = stav.soubory.slozka.join(format!("{}.cast", stav.soubory.poradi.fetch_add(1, Ordering::Relaxed)));
-    let vysledek = zapis(telo, &cast, &otisk).await;
-    match vysledek {
-        Ok(()) => {
-            tokio::fs::rename(&cast, &cil).await?;
-            Ok(StatusCode::CREATED)
-        }
-        Err(e) => {
-            let _ = tokio::fs::remove_file(&cast).await;
-            Err(e)
-        }
-    }
+    let nove = stav.soubory.prijmi(telo, &otisk).await?;
+    Ok(if nove { StatusCode::CREATED } else { StatusCode::OK })
 }
 
 async fn zapis(telo: Body, cast: &std::path::Path, otisk: &str) -> Result<(), Chyba> {
@@ -101,8 +117,7 @@ async fn zapis(telo: Body, cast: &std::path::Path, otisk: &str) -> Result<(), Ch
         hash.update(&kus);
         soubor.write_all(&kus).await?;
     }
-    let skutecny: String = hash.finalize().iter().map(|b| format!("{b:02x}")).collect();
-    if skutecny != otisk {
+    if hex(&hash.finalize()) != otisk {
         return Err(Chyba::nova(StatusCode::BAD_REQUEST, "soubor nedorazil celý"));
     }
     soubor.sync_all().await?;

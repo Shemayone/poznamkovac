@@ -32,7 +32,7 @@ fn otisk(data: &[u8]) -> String {
 #[tokio::test]
 async fn bez_hesla_nic_nejde() {
     let (_s, app) = server();
-    for cesta in ["/api/stav", "/api/knihy?q=x", "/api/soubory/x", "/api/neco"] {
+    for cesta in ["/api/stav", "/api/knihy?q=x", "/api/eknihy?nazev=x", "/api/soubory/x", "/api/neco"] {
         assert_eq!(posli(&app, "GET", cesta, None, Body::empty()).await.0, StatusCode::UNAUTHORIZED, "{cesta}");
         assert_eq!(posli(&app, "GET", cesta, Some("spatne"), Body::empty()).await.0, StatusCode::UNAUTHORIZED);
     }
@@ -105,4 +105,18 @@ async fn poskozeny_soubor_se_neulozi() {
 async fn prazdne_hledani_odmitne() {
     let (_s, app) = server();
     assert_eq!(posli(&app, "GET", "/api/knihy?q=%20", Some(HESLO), Body::empty()).await.0, StatusCode::BAD_REQUEST);
+}
+
+#[tokio::test]
+async fn ekniha_mimo_seznam_se_nestahne() {
+    let (_s, app) = server();
+    for id in ["1", "https:%2F%2Fexample.com%2Fa.epub", "..%2F1"] {
+        let cesta = format!("/api/eknihy/{id}");
+        assert_eq!(posli(&app, "POST", &cesta, None, Body::empty()).await.0, StatusCode::UNAUTHORIZED);
+        assert_eq!(posli(&app, "POST", &cesta, Some(HESLO), Body::empty()).await.0, StatusCode::NOT_FOUND, "{id}");
+    }
+    assert_eq!(
+        posli(&app, "GET", "/api/eknihy?nazev=%20", Some(HESLO), Body::empty()).await.0,
+        StatusCode::BAD_REQUEST
+    );
 }

@@ -45,7 +45,7 @@ List<Map<String, Object?>> _mapy(Object? v) => [
 typedef Pole = ({String id, String nazev});
 
 /// Typ bloku, například autor nebo dílo. Uživatel si je může přidávat a měnit.
-extension type Typ(Zaznam zaznam) {
+extension type Typ(Zaznam zaznam) implements Object {
   String get id => zaznam.id;
   String get nazev => _text(zaznam.data['nazev']);
   String get barva => _text(zaznam.data['barva']);
@@ -56,7 +56,7 @@ extension type Typ(Zaznam zaznam) {
   ];
 }
 
-extension type Blok(Zaznam zaznam) {
+extension type Blok(Zaznam zaznam) implements Object {
   String get id => zaznam.id;
   String get typ => _text(zaznam.data['typ']);
   String get nazev => _text(zaznam.data['nazev']);
@@ -73,7 +73,7 @@ enum DruhZdroje { soubor, fotky, odkaz, poznamka }
 
 typedef Soubor = ({String otisk, String nazev, int velikost});
 
-extension type Zdroj(Zaznam zaznam) {
+extension type Zdroj(Zaznam zaznam) implements Object {
   String get id => zaznam.id;
   DruhZdroje get druh => DruhZdroje.values.asNameMap()[_text(zaznam.data['druh'])] ?? DruhZdroje.poznamka;
   String get nazev => _text(zaznam.data['nazev']);

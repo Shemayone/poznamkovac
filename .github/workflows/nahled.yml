@@ -19,4 +19,4 @@ jobs:
       - if: always()
         run: |
           git config user.name nahled; git config user.email nahled@users.noreply.github.com
-          git add -f zkouska/*.png && git commit -qm "Snímky" && git push
+          git add -f zkouska/*.png; cp /tmp/data/eknihy.json zkouska/; rm -rf sestaveno; cp -r app/build/web sestaveno; git add -f sestaveno zkouska/eknihy.json; git commit -qm "Snímky" && git push

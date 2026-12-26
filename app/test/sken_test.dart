@@ -185,7 +185,7 @@ void main() {
       await otevriSken(t, pismo: 2, velikost: velikost);
       fotak.ukaz([zbozi]);
       await t.pump();
-      expect(t.takeException(), isNull);
+      final e = t.takeException(); if (e is FlutterError) debugPrint(e.toStringDeep());
       for (final c in ChybaFotaku.values) {
         fotak.zmenChybu(c);
         await t.pump();

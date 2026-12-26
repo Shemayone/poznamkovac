@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'data/platforma.dart';
 import 'data/sklad.dart';
+import 'obrazovky/trasy.dart';
 import 'obrazovky/uvod.dart';
+import 'pocitac/zamereni.dart';
 import 'prvky/vzhled.dart';
 
 Future<void> main() async {
@@ -61,7 +63,9 @@ class _AplikaceState extends State<Aplikace> {
       locale: const Locale('cs'),
       supportedLocales: const [Locale('cs')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      home: const UvodObrazovka(),
+      builder: (_, child) => Zamereni(child: child!),
+      onGenerateInitialRoutes: Adresy.prvni,
+      onGenerateRoute: (s) => Trasa<void>(Adresy.obrazovka(s.name) ?? const UvodObrazovka()),
     ),
   );
 }

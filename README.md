@@ -26,9 +26,50 @@ Kniha je další typ bloku, navázaný na dílo a autora.
    - hlavní zdroj: volně dostupné tituly Městské knihovny v Praze; tituly jen pro registrované čtenáře se nestahují, appka na ně jen odkáže
    - **otevřené:** veřejné API knihovny jsme zatím nenašli. Náhradní řešení je otevřít stránku knihy a stažený EPUB naimportovat; před automatickým stahováním se zeptat knihovny
 
+## Co už funguje
+
+- bloky s vlastními typy a poli, nadbloky a podbloky
+- zdroje: soubory, fotky, odkazy a poznámky, jeden zdroj může patřit k více blokům
+- knihy podle názvu nebo ISBN (Open Library, Google Books) i ručně, poznámky s číslem strany
+- hledání bez ohledu na háčky a čárky
+- všechno funguje offline, zařízení se dorovnávají přes vlastní server
+
+Zatím chybí: čtečka EPUB, stahování volných e-knih, katalog Národní knihovny, sken čárového kódu a rozložení pro PC podle mockupu.
+
 ## Obsah
 
-- `design/` – mockupy kočičí verze (úvod, blok, vyhledávání, přidání knihy, detail knihy, čtečka, webové rozhraní) exportované z Claude Design. Obrázky a skripty návrhového nástroje (`/_blob/…`, `support.js`) v repu nejsou, takže se soubory zobrazí bez nich.
+- `app/` – appka pro Android, iOS a web (Flutter)
+- `server/` – synchronizace, soubory a hledání knih (Rust, SQLite)
+- `design/` – mockupy kočičí verze exportované z Claude Design. Obrázky a skripty návrhového nástroje (`/_blob/…`, `support.js`) v repu nejsou, takže se soubory zobrazí bez nich.
+
+## Spuštění
+
+Server potřebuje Rust a překladač C:
+
+```sh
+cd server
+cargo build --release
+POZNAMKOVAC_HESLO='aspoň 16 znaků' ./target/release/poznamkovac-server
+```
+
+| Proměnná | Význam | Výchozí |
+| --- | --- | --- |
+| `POZNAMKOVAC_HESLO` | heslo, které se zadá v appce | povinné |
+| `POZNAMKOVAC_DATA` | složka s databází a soubory, stačí zálohovat ji | `data` |
+| `POZNAMKOVAC_ADRESA` | na čem server poslouchá | `127.0.0.1:8080` |
+| `POZNAMKOVAC_WEB` | složka se sestavenou webovou verzí | nic |
+
+Appka se k serveru připojí jen přes `https://`, před server proto patří reverzní proxy s certifikátem (třeba Caddy).
+
+Appka:
+
+```sh
+cd app
+flutter run                                       # telefon nebo emulátor
+flutter build web --no-web-resources-cdn          # webová verze do build/web
+```
+
+Sestavené APK a webová verze jsou u každého běhu v [Actions](https://github.com/Shemayone/poznamkovac/actions) mezi artefakty.
 
 ## Licence
 

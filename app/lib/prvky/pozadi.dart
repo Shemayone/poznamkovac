@@ -151,9 +151,9 @@ class _Kocky extends CustomPainter {
     for (final s in [-1.0, 1.0]) {
       canvas.drawPath(
         Path()
-          ..moveTo(s * h * 0.15, -h * 0.60)
-          ..lineTo(s * h * 0.15, -h * 0.80)
-          ..lineTo(s * h * 0.02, -h * 0.71)
+          ..moveTo(s * h * 0.155, -h * 0.63)
+          ..lineTo(s * h * 0.13, -h * 0.82)
+          ..lineTo(s * h * 0.03, -h * 0.72)
           ..close(),
         p,
       );

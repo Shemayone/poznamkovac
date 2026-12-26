@@ -105,7 +105,7 @@ void main() {
     await klepni(t, find.widgetWithText(ListTile, 'Mácha'));
     expect(sklad.nadbloky(maj).single.nazev, 'Mácha');
     await klepni(t, find.text('Mácha'));
-    expect(find.text('↓ Podbloky'), findsOneWidget);
+    expect(find.text('Podbloky'), findsOneWidget);
     expect(sklad.casOtevreni(sklad.najdiBlok('autor', 'Mácha')!), greaterThan(0));
   });
 

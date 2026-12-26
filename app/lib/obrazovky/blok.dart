@@ -81,7 +81,8 @@ class _BlokObrazovkaState extends State<BlokObrazovka> {
                 ),
               ),
               Obsah(
-                child: Padding(
+                child: Container(
+                  width: double.infinity,
                   padding: const EdgeInsets.fromLTRB(20, 80, 20, 20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -144,9 +145,9 @@ class _BlokObrazovkaState extends State<BlokObrazovka> {
               child: SelectableText(blok.popis, style: const TextStyle(fontSize: 15, height: 1.5)),
             ),
           if (pole.isNotEmpty) ...[_Pole(pole), const SizedBox(height: 22)],
-          const _Titulek('↑ Nadbloky'),
+          const _Titulek('Nadbloky', ikona: Icons.arrow_upward),
           _cipy(sklad.nadbloky(blok.id), 'Nadblok', () => _pridejNadblok(blok)),
-          const _Titulek('↓ Podbloky'),
+          const _Titulek('Podbloky', ikona: Icons.arrow_downward),
           _cipy(sklad.podbloky(blok.id), 'Podblok', () => _pridejPodblok(blok)),
           _Titulek(blok.jeKniha ? 'Poznámky a zdroje' : 'Soubory a zdroje', pocet: vlastni.length),
           if (vlastni.isEmpty)
@@ -237,8 +238,9 @@ class _BlokObrazovkaState extends State<BlokObrazovka> {
 }
 
 class _Titulek extends StatelessWidget {
-  const _Titulek(this.text, {this.pocet});
+  const _Titulek(this.text, {this.pocet, this.ikona});
   final String text;
+  final IconData? ikona;
   final int? pocet;
 
   @override
@@ -246,6 +248,11 @@ class _Titulek extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
     child: Row(
       children: [
+        if (ikona != null)
+          Padding(
+            padding: const EdgeInsets.only(right: 4),
+            child: Icon(ikona, size: 18, color: Barvy.fialova),
+          ),
         Expanded(child: Semantics(header: true, child: Text(text, style: nadpis))),
         if (pocet != null) Text('$pocet', style: drobny.copyWith(fontSize: 14, fontWeight: FontWeight.w600)),
       ],

@@ -605,7 +605,7 @@ class _KnihaFormularState extends State<KnihaFormular> {
         if (_hleda) const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator())),
         if (_chyba != null) _Chyba(_chyba!),
         if (!_hleda && _nalezene != null) ...[
-          if (_nalezene!.isEmpty)
+          if (_nalezene!.isEmpty && _nedostupne.isEmpty)
             const Padding(
               padding: EdgeInsets.fromLTRB(4, 0, 4, 14),
               child: Text('Nic se nenašlo. Starší knihy ISBN nemají, zkus název a autora.', style: drobny),
@@ -613,7 +613,11 @@ class _KnihaFormularState extends State<KnihaFormular> {
           if (_nedostupne.isNotEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 0, 4, 14),
-              child: Text('Teď neodpovídá: ${_nedostupne.join(', ')}.', style: drobny),
+              child: Text(
+                '${_nalezene!.isEmpty ? 'Nic se nenašlo, ale hledání není úplné. ' : ''}'
+                'Teď neodpovídá: ${_nedostupne.join(', ')}.',
+                style: drobny,
+              ),
             ),
           for (final k in _nalezene!) _Nalezena(k, onTap: () => setState(() => _vybrana = k)),
         ],

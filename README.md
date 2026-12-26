@@ -1,6 +1,7 @@
 # Poznámkovač (kočičí verze)
 
-Aplikace pro učitelku češtiny: ukládání zdrojů (pracovní listy, odkazy, PDF, fotky) k autorům, dílům, směrům, žánrům a slohovým útvarům.
+Aplikace pro uzivatele
+: ukládání zdrojů (pracovní listy, odkazy, PDF, fotky) k autorům, dílům, směrům, žánrům a slohovým útvarům.
 
 ## Záměr
 

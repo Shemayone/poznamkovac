@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Poznámkovač – úvod (kočičí)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Nunito:wght@700;800;900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+.bg{position:absolute;inset:-6%}
+.bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bg .f{opacity:0}
+.kamera{animation:kamera 28s ease-in-out infinite alternate}
+@keyframes kamera{from{transform:scale(1.04) translate(-2%,-1.5%)}to{transform:scale(1.16) translate(2%,1.5%)}}
+.prolinani .f{animation:prolinani 24s linear infinite both}
+.prolinani .f1{animation-delay:4.5s}.prolinani .f2{animation-delay:10.5s}.prolinani .f3{animation-delay:16.5s}
+@keyframes prolinani{0%{opacity:0}8%{opacity:1}25%{opacity:1}33%{opacity:0}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.kamera,.prolinani .f{animation:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; font-family: Inter, system-ui, sans-serif; color: #1E1033; position: relative; overflow: hidden; background: #4C1D95">
+
+  <div aria-hidden="true" class="bg {{efekt}}">
+    <img src="/_blob/98e876e95f871e6e210c154a4ebebb37" alt="" style="object-position: center">
+    <img class="f f1" src="/_blob/cc32e71d8a2b408efa2df1fa33251dad" alt="" style="object-position: center 40%">
+    <img class="f f2" src="/_blob/1d4eef99b94e0b89fbb50d872c4a32c1" alt="" style="object-position: center 30%">
+    <img class="f f3" src="/_blob/37530442d1eb5eb514c7327f5c5eefdf" alt="" style="object-position: center 20%">
+  </div>
+
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(46,16,101,{{scrim}})"></div>
+
+  <div style="position: relative; display: flex; flex-direction: column; height: 100%">
+    <header style="display: flex; align-items: center; justify-content: space-between; padding: 22px 16px 14px 20px">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <span aria-hidden="true" style="display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 14px; background: #EC4899; color: #FFFFFF">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4l3 4h8l3-4v9a7 7 0 0 1-14 0z"></path><path d="M9.5 13h.01M14.5 13h.01M11 16.5l1 .5 1-.5"></path></svg>
+        </span>
+        <h1 style="margin: 0; font-family: Nunito, sans-serif; font-size: 26px; font-weight: 900; color: #FFFFFF; letter-spacing: -0.2px">Poznámkovač</h1>
+      </div>
+      <button aria-label="Synchronizováno" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; border-radius: 22px; background: #CCFBF1; color: #115E59">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19a4.5 4.5 0 0 0 .5-8.97A6 6 0 0 0 6.34 9.5 4 4 0 0 0 7 19z"></path><path d="m9 14 2 2 4-4"></path></svg>
+      </button>
+    </header>
+
+    <div style="padding: 6px 16px 24px">
+      <a href="Hledani.dc.html" aria-label="Hledat" style="display: flex; align-items: center; gap: 12px; height: 58px; padding: 0 18px; border-radius: 29px; background: #FFFFFF; border: 2px solid #2DD4BF; color: #5B4B70; font-size: 16px">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+        Hledat autora, dílo, směr…
+      </a>
+    </div>
+
+    <div style="display: flex; align-items: baseline; justify-content: space-between; padding: 0 20px 12px">
+      <h2 style="margin: 0; font-family: Nunito, sans-serif; font-size: 19px; font-weight: 800; color: #FFFFFF">Naposled otevřené</h2>
+      <a href="#" style="font-size: 14px; font-weight: 600; color: #99F6E4">Všechny bloky</a>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 0 16px">
+      <a href="Blok.dc.html" style="display: flex; flex-direction: column; gap: 8px; min-height: 118px; box-sizing: border-box; padding: 14px; border-radius: 20px; background: rgba(255,255,255,0.94)">
+        <span style="align-self: flex-start; padding: 3px 10px; border-radius: 10px; background: #EDE9FE; color: #5B21B6; font-size: 12px; font-weight: 700">Dílo</span>
+        <span style="font-family: Nunito, sans-serif; font-size: 19px; font-weight: 800; line-height: 1.15">Máj</span>
+        <span style="margin-top: auto; font-size: 13px; color: #5B4B70">4 zdroje · před 2 h</span>
+      </a>
+      <a href="#" style="display: flex; flex-direction: column; gap: 8px; min-height: 118px; box-sizing: border-box; padding: 14px; border-radius: 20px; background: rgba(255,255,255,0.94)">
+        <span style="align-self: flex-start; padding: 3px 10px; border-radius: 10px; background: #FCE7F3; color: #9D174D; font-size: 12px; font-weight: 700">Autor</span>
+        <span style="font-family: Nunito, sans-serif; font-size: 19px; font-weight: 800; line-height: 1.15">Karel Hynek Mácha</span>
+        <span style="margin-top: auto; font-size: 13px; color: #5B4B70">8 zdrojů · včera</span>
+      </a>
+      <a href="#" style="display: flex; flex-direction: column; gap: 8px; min-height: 118px; box-sizing: border-box; padding: 14px; border-radius: 20px; background: rgba(255,255,255,0.94)">
+        <span style="align-self: flex-start; padding: 3px 10px; border-radius: 10px; background: #CCFBF1; color: #115E59; font-size: 12px; font-weight: 700">Směr</span>
+        <span style="font-family: Nunito, sans-serif; font-size: 19px; font-weight: 800; line-height: 1.15">Romantismus</span>
+        <span style="margin-top: auto; font-size: 13px; color: #5B4B70">14 zdrojů · včera</span>
+      </a>
+      <a href="#" style="display: flex; flex-direction: column; gap: 8px; min-height: 118px; box-sizing: border-box; padding: 14px; border-radius: 20px; background: rgba(255,255,255,0.94)">
+        <span style="align-self: flex-start; padding: 3px 10px; border-radius: 10px; background: #FAE8FF; color: #86198F; font-size: 12px; font-weight: 700">Slohový útvar</span>
+        <span style="font-family: Nunito, sans-serif; font-size: 19px; font-weight: 800; line-height: 1.15">Úvaha</span>
+        <span style="margin-top: auto; font-size: 13px; color: #5B4B70">6 zdrojů · pondělí</span>
+      </a>
+      <a href="#" style="display: flex; flex-direction: column; gap: 8px; min-height: 118px; box-sizing: border-box; padding: 14px; border-radius: 20px; background: rgba(255,255,255,0.94)">
+        <span style="align-self: flex-start; padding: 3px 10px; border-radius: 10px; background: #FCE7F3; color: #9D174D; font-size: 12px; font-weight: 700">Žánr</span>
+        <span style="font-family: Nunito, sans-serif; font-size: 19px; font-weight: 800; line-height: 1.15">Balada</span>
+        <span style="margin-top: auto; font-size: 13px; color: #5B4B70">9 zdrojů · 20. 11.</span>
+      </a>
+      <a href="#" style="display: flex; flex-direction: column; gap: 8px; min-height: 118px; box-sizing: border-box; padding: 14px; border-radius: 20px; background: rgba(255,255,255,0.94)">
+        <span style="align-self: flex-start; padding: 3px 10px; border-radius: 10px; background: #EDE9FE; color: #5B21B6; font-size: 12px; font-weight: 700">Dílo</span>
+        <span style="font-family: Nunito, sans-serif; font-size: 19px; font-weight: 800; line-height: 1.15">Kytice</span>
+        <span style="margin-top: auto; font-size: 13px; color: #5B4B70">7 zdrojů · 18. 11.</span>
+      </a>
+    </div>
+
+    <a href="#" aria-label="Přidat zdroj" style="position: absolute; right: 16px; bottom: 28px; display: flex; align-items: center; gap: 10px; height: 58px; padding: 0 22px 0 18px; border-radius: 20px; background: #DB2777; color: #FFFFFF; font-size: 15px; font-weight: 700; box-shadow: 0 6px 16px rgba(219,39,119,0.45)">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+      Přidat
+    </a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"efekt":{"editor":"enum","default":"prolínání + kamera","options":["prolínání + kamera","jen prolínání","jen kamera","bez pohybu"]},"scrim":{"editor":"range","default":0.55,"min":0.2,"max":0.85,"step":0.05},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const efekty = { 'prolínání + kamera': 'prolinani kamera', 'jen prolínání': 'prolinani', 'jen kamera': 'kamera', 'bez pohybu': '' };
+    const efekt = efekty[this.props.efekt ?? 'prolínání + kamera'] ?? 'prolinani kamera';
+    return { efekt, scrim: this.props.scrim ?? 0.55 };
+  }
+}
+</script>
+</body>
+</html>

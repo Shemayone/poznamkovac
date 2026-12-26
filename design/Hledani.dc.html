@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Vyhledávání (kočičí)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Nunito:wght@700;800;900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+.bg{position:absolute;inset:-6%}
+.bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bg .f{opacity:0}
+.kamera{animation:kamera 28s ease-in-out infinite alternate}
+@keyframes kamera{from{transform:scale(1.04) translate(-2%,-1.5%)}to{transform:scale(1.16) translate(2%,1.5%)}}
+.prolinani .f{animation:prolinani 24s linear infinite both}
+.prolinani .f1{animation-delay:4.5s}.prolinani .f2{animation-delay:10.5s}.prolinani .f3{animation-delay:16.5s}
+@keyframes prolinani{0%{opacity:0}8%{opacity:1}25%{opacity:1}33%{opacity:0}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.kamera,.prolinani .f{animation:none}}
+mark{background:#99F6E4;color:inherit;border-radius:4px;padding:0 2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; font-family: Inter, system-ui, sans-serif; color: #1E1033; position: relative; overflow: hidden; background: #4C1D95">
+  <div aria-hidden="true" class="bg {{efekt}}">
+    <img src="/_blob/98e876e95f871e6e210c154a4ebebb37" alt="" style="object-position: center">
+    <img class="f f1" src="/_blob/cc32e71d8a2b408efa2df1fa33251dad" alt="" style="object-position: center 40%">
+    <img class="f f2" src="/_blob/1d4eef99b94e0b89fbb50d872c4a32c1" alt="" style="object-position: center 30%">
+    <img class="f f3" src="/_blob/37530442d1eb5eb514c7327f5c5eefdf" alt="" style="object-position: center 20%">
+  </div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(46,16,101,0.62)"></div>
+
+  <div style="position: relative">
+    <div style="padding: 18px 16px 12px">
+      <div style="display: flex; align-items: center; gap: 4px; height: 58px; padding: 0 8px 0 4px; border-radius: 29px; background: #FFFFFF; border: 2px solid #2DD4BF">
+        <a href="Main.dc.html" aria-label="Zpět" style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 24px; color: #6D28D9">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"></path></svg>
+        </a>
+        <label for="hledat" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Hledat</label>
+        <input id="hledat" type="search" value="roman" style="flex-grow: 1; min-width: 0; height: 48px; border: 0; outline: none; background: transparent; font: 500 16px Inter, sans-serif; color: #1E1033">
+        <button aria-label="Vymazat" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; border-radius: 22px; background: #FCE7F3; color: #9D174D">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+        </button>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 8px; padding: 0 16px 18px">
+      <button style="height: 38px; padding: 0 16px; border: 0; border-radius: 19px; background: #DB2777; color: #FFFFFF; font: 700 14px Inter, sans-serif">Vše</button>
+      <button style="height: 38px; padding: 0 16px; border: 0; border-radius: 19px; background: rgba(255,255,255,0.94); color: #4C1D95; font: 600 14px Inter, sans-serif">Bloky</button>
+      <button style="height: 38px; padding: 0 16px; border: 0; border-radius: 19px; background: rgba(255,255,255,0.94); color: #4C1D95; font: 600 14px Inter, sans-serif">Zdroje</button>
+      <button style="height: 38px; padding: 0 16px; border: 0; border-radius: 19px; background: rgba(255,255,255,0.94); color: #4C1D95; font: 600 14px Inter, sans-serif">Typ ▾</button>
+    </div>
+
+    <h2 style="margin: 0 20px 8px; font-family: Nunito, sans-serif; font-size: 16px; font-weight: 800; color: #FFFFFF">Bloky · 3</h2>
+    <div style="margin: 0 16px 18px; border-radius: 20px; background: rgba(255,255,255,0.95); overflow: hidden">
+      <a href="#" style="display: flex; align-items: center; justify-content: space-between; min-height: 54px; padding: 0 16px; border-bottom: 1px solid #F3E8FF">
+        <span style="font-size: 15px; font-weight: 700"><mark>Roman</mark>tismus</span>
+        <span style="padding: 3px 10px; border-radius: 10px; background: #CCFBF1; color: #115E59; font-size: 12px; font-weight: 700">Směr</span>
+      </a>
+      <a href="#" style="display: flex; align-items: center; justify-content: space-between; min-height: 54px; padding: 0 16px; border-bottom: 1px solid #F3E8FF">
+        <span style="font-size: 15px; font-weight: 700"><mark>Roman</mark>eto</span>
+        <span style="padding: 3px 10px; border-radius: 10px; background: #FCE7F3; color: #9D174D; font-size: 12px; font-weight: 700">Žánr</span>
+      </a>
+      <a href="#" style="display: flex; align-items: center; justify-content: space-between; min-height: 54px; padding: 0 16px">
+        <span style="font-size: 15px; font-weight: 700">Psychologický <mark>román</mark></span>
+        <span style="padding: 3px 10px; border-radius: 10px; background: #FCE7F3; color: #9D174D; font-size: 12px; font-weight: 700">Žánr</span>
+      </a>
+    </div>
+
+    <h2 style="margin: 0 20px 8px; font-family: Nunito, sans-serif; font-size: 16px; font-weight: 800; color: #FFFFFF">Zdroje · 2</h2>
+    <div style="margin: 0 16px; border-radius: 20px; background: rgba(255,255,255,0.95); overflow: hidden">
+      <a href="#" style="display: flex; gap: 14px; padding: 14px 16px; border-bottom: 1px solid #F3E8FF">
+        <span style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; background: #DB2777; color: #FFFFFF; font-size: 11px; font-weight: 800">PDF</span>
+        <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
+          <span style="font-size: 15px; font-weight: 700">Český <mark>roman</mark>tismus – přehled</span>
+          <span style="font-size: 13px; color: #5B4B70">u bloku Romantismus · 1,2 MB</span>
+        </span>
+      </a>
+      <a href="#" style="display: flex; gap: 14px; padding: 14px 16px">
+        <span style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; background: #6D28D9; color: #FFFFFF">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><path d="M14 3v6h6M8 13h8M8 17h5"></path></svg>
+        </span>
+        <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
+          <span style="font-size: 15px; font-weight: 700">Otázky k rozboru do hodiny</span>
+          <span style="font-size: 13px; line-height: 1.4; color: #5B4B70">…v čem je Máj typicky <mark>roman</mark>tický? Porovnej s…</span>
+        </span>
+      </a>
+    </div>
+
+    <p style="display: flex; align-items: center; justify-content: center; gap: 6px; margin: 18px 0 0; font-size: 13px; font-weight: 600; color: #CCFBF1">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c5.5 0 10-4.5 10-10S17.5 2 12 2 2 6.5 2 12s4.5 10 10 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
+      Hledá v zařízení, funguje i offline
+    </p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"efekt":{"editor":"enum","default":"prolínání + kamera","options":["prolínání + kamera","jen prolínání","jen kamera","bez pohybu"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const efekty = { 'prolínání + kamera': 'prolinani kamera', 'jen prolínání': 'prolinani', 'jen kamera': 'kamera', 'bez pohybu': '' };
+    const efekt = efekty[this.props.efekt ?? 'prolínání + kamera'] ?? 'prolinani kamera';
+    return { efekt };
+  }
+}
+</script>
+</body>
+</html>

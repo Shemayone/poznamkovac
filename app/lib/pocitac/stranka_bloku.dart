@@ -95,7 +95,7 @@ class _StrankaBlokuState extends State<StrankaBloku> {
         const SizedBox(height: 20),
         LayoutBuilder(
           builder: (context, o) {
-            final vedle = o.maxWidth >= 700 * zvetseni(context).clamp(1, 1.4);
+            final vedle = o.maxWidth >= 700 * max(1, zvetseni(context));
             final tabulka = _Tabulka(
               radky: radky,
               blok: blok,

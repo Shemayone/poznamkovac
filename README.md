@@ -18,7 +18,7 @@ Kniha je další typ bloku, navázaný na dílo a autora.
    - přidání podle názvu nebo ISBN, případně skenem čárového kódu; starší knihy ISBN nemají, proto musí fungovat i hledání podle názvu
    - údaje z katalogu Národní knihovny ČR (Z39.50, dotazuje se backend), doplňkově Open Library
    - poznámky k tištěné knize s ručně zadaným číslem strany
-2. **Čtečka EPUB**
+2. **Čtečka EPUB** (hotovo)
    - offline čtení, záložky, velikost písma, režimy Den / Sépie / Noc, import vlastních EPUB souborů
    - EPUB nemá pevné stránky, poznámka se proto kotví k místu v textu (EPUB CFI)
    - poznámky z e-knihy i z tištěné knihy jsou v jednom seznamu a prohledávají se
@@ -32,14 +32,14 @@ Kniha je další typ bloku, navázaný na dílo a autora.
 
 - bloky s vlastními typy a poli, nadbloky a podbloky
 - zdroje: soubory, fotky, odkazy a poznámky, jeden zdroj může patřit k více blokům
-- knihy podle názvu nebo ISBN (katalog Národní knihovny ČR, Open Library) i ručně, poznámky s číslem strany
+- knihy podle názvu nebo ISBN (katalog Národní knihovny ČR, Open Library) i ručně, ISBN jde naskenovat z čárového kódu, poznámky s číslem strany
 - volné e-knihy z Městské knihovny v Praze se stáhnou ke knize
 - hledání bez ohledu na háčky a čárky
+- čtečka EPUB: vlastní soubor u knihy, kapitoly, záložky, velikost písma, režimy Den / Sépie / Noc, zapamatované místo čtení na všech zařízeních
+- poznámky k místu v textu e-knihy (EPUB CFI) v jednom seznamu s poznámkami k tištěné knize
 - na počítači (od šířky 900 px) lišta s hledáním, nabídka typů, tabulka zdrojů s náhledem, ovládání klávesnicí a přetažení souboru do okna
 - ve webové verzi má každý blok vlastní adresu, takže jde uložit do záložek
 - všechno funguje offline, zařízení se dorovnávají přes vlastní server
-
-Zatím chybí: čtečka EPUB a sken čárového kódu.
 
 ## Obsah
 

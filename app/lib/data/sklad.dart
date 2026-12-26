@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:sembast/sembast.dart';
 import 'package:uuid/uuid.dart';
 
+import '../epub/kotva.dart';
 import 'hledani.dart';
 import 'platforma.dart';
 import 'server.dart';
@@ -152,7 +153,7 @@ class Sklad extends ChangeNotifier {
         bloky.map((b) => (b, shoda(text, b.nazev, [b.popis, typ(b.typ)?.nazev ?? '', ...b.hodnoty.values]))),
       ),
       zdroje: serad(
-        zdroje.map((z) => (z, shoda(text, z.nazev, [z.text, z.url, for (final s in z.soubory) s.nazev]))),
+        zdroje.map((z) => (z, shoda(text, z.nazev, [z.text, z.url, ?z.misto?.citat, ?z.misto?.kapitola, for (final s in z.soubory) s.nazev]))),
       ),
     );
   }
@@ -281,15 +282,16 @@ class Sklad extends ChangeNotifier {
     String url = '',
     String text = '',
     String strana = '',
+    Misto? misto,
   }) async {
     id ??= noveId();
-    final soubory = [...?zdroj(id)?.soubory, for (final n in nove) await _ulozSoubor(n)];
-    // Údaje, které tenhle formulář nezná (třeba původ e-knihy), při úpravě zůstávají.
-    final ostatni = {...?zdroj(id)?.zaznam.data}
-      ..removeWhere((k, _) => const {'soubory', 'url', 'text', 'strana'}.contains(k));
+    final puvodni = zdroj(id);
+    final soubory = [...?puvodni?.soubory, for (final n in nove) await _ulozSoubor(n)];
     await _zapis([
       _uprav('zdroj', id, {
-        ...ostatni,
+        // Údaje, které tahle verze nezná nebo teď nemění, zůstávají.
+        for (final MapEntry(:key, :value) in (puvodni?.zaznam.data ?? const {}).entries)
+          if (!const {'soubory', 'url', 'text', 'strana'}.contains(key)) key: value,
         'druh': druh.name,
         'nazev': nazev.trim(),
         'bloky': bloky,
@@ -300,6 +302,7 @@ class Sklad extends ChangeNotifier {
         if (url.isNotEmpty) 'url': url,
         if (text.isNotEmpty) 'text': text,
         if (strana.isNotEmpty) 'strana': strana,
+        if (misto != null) 'misto': misto.doJson(),
       }),
     ]);
     return id;
@@ -334,6 +337,23 @@ class Sklad extends ChangeNotifier {
     if (z != null) await _zapis([_smaz(z.zaznam)]);
   }
 
+  /// Drobné společné údaje, například místo čtení. Starší server zná jen druh `nastaveni`,
+  /// proto nemají vlastní druh, ale jen předponu v id.
+  Map<String, Object?>? nastaveni(String id) => _zaznam('nastaveni', id)?.data;
+
+  Iterable<Zaznam> nastaveniOd(String predpona) => _druh('nastaveni').where((z) => z.id.startsWith(predpona));
+
+  Future<void> ulozNastaveni(String id, Map<String, Object?> data) => _zapis([_uprav('nastaveni', id, data)]);
+
+  Future<void> smazNastaveni(String id) async {
+    final z = _zaznam('nastaveni', id);
+    if (z != null) await _zapis([_smaz(z)]);
+  }
+
+  /// Hodnota, která platí jen v tomhle zařízení a nikam se neposílá.
+  Future<Object?> mistni(String klic) => _mistni.record(klic).get(_platforma.db);
+  Future<void> ulozMistni(String klic, Object hodnota) => _mistniHodnota(klic, hodnota);
+
   Future<void> nastavPozadi(List<String> otisky) => _zapis([
     _uprav('nastaveni', 'pozadi', {'fotky': otisky}),
   ]);
@@ -366,6 +386,15 @@ class Sklad extends ChangeNotifier {
     final data = await s.stahni(otisk);
     if (sha256.convert(data).toString() != otisk) throw const ChybaServeru('Soubor se nestáhl celý.');
     await _platforma.ulozSoubor(otisk, data);
+    return data;
+  }
+
+  Future<bool> maSoubor(String otisk) => _platforma.maSoubor(otisk);
+
+  /// Přečte soubor a nechá ho v zařízení, aby šel otevřít i bez připojení.
+  Future<Uint8List> ctiAPodrz(String otisk) async {
+    final data = await ctiSoubor(otisk);
+    await _platforma.podrzSoubor(otisk, data);
     return data;
   }
 

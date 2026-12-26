@@ -1,3 +1,5 @@
+import '../epub/kotva.dart';
+
 /// Jeden záznam tak, jak se ukládá v zařízení a posílá na server.
 class Zaznam {
   const Zaznam({
@@ -76,6 +78,10 @@ typedef Soubor = ({String otisk, String nazev, int velikost});
 /// Odkud je stažená e-kniha a jakou má licenci.
 typedef Puvod = ({String nazev, String stranka, String licence});
 
+extension JeEpub on Soubor {
+  bool get jeEpub => nazev.toLowerCase().endsWith('.epub');
+}
+
 extension type Zdroj(Zaznam zaznam) implements Object {
   String get id => zaznam.id;
   DruhZdroje get druh => DruhZdroje.values.asNameMap()[_text(zaznam.data['druh'])] ?? DruhZdroje.poznamka;
@@ -85,6 +91,9 @@ extension type Zdroj(Zaznam zaznam) implements Object {
 
   /// Strana v knize, jen u poznámek ke knihám.
   String get strana => _text(zaznam.data['strana']);
+
+  /// Místo v e-knize, ke kterému poznámka patří.
+  Misto? get misto => Misto.zJson(zaznam.data['misto']);
   int get upraveno => zaznam.upraveno;
   List<String> get bloky => [
     if (zaznam.data['bloky'] case final List<Object?> b) ...b.whereType<String>(),

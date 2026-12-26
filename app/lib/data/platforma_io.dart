@@ -48,6 +48,9 @@ class _Telefon implements Platforma {
   }
 
   @override
+  Future<void> podrzSoubor(String otisk, Uint8List data) => ulozSoubor(otisk, data);
+
+  @override
   Future<String?> otevriSoubor(String otisk, String nazev, Uint8List data) async {
     final docasne = Directory(p.join((await getTemporaryDirectory()).path, 'otevrene', otisk));
     await docasne.create(recursive: true);

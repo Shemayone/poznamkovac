@@ -3,12 +3,14 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../data/cteni.dart';
 import '../data/server.dart';
 import '../data/zaznam.dart';
 import '../main.dart';
 import '../prvky/prvky.dart';
 import '../prvky/vzhled.dart';
 import 'blok.dart';
+import 'ctecka.dart';
 import 'pridat.dart';
 import 'uvod.dart';
 
@@ -57,6 +59,28 @@ class ZdrojObrazovka extends StatelessWidget {
               const SizedBox(height: 4),
               Text(RadekZdroje.popis(z), style: drobny),
               const SizedBox(height: 16),
+              if (z.misto case final m?) ...[
+                if (m.citat.isNotEmpty) ...[
+                  Text('„${m.citat}“', style: drobny.copyWith(fontSize: 16, fontStyle: FontStyle.italic)),
+                  const SizedBox(height: 12),
+                ],
+                OutlinedButton.icon(
+                  onPressed: () => otevriVTextu(context, z),
+                  icon: const Icon(Icons.menu_book_outlined),
+                  label: const Text('Otevřít v textu'),
+                ),
+                const SizedBox(height: 16),
+              ],
+              for (final s in z.soubory)
+                if (s.jeEpub)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: FilledButton.icon(
+                      onPressed: () => otevriCtecku(context, (zdroj: z, soubor: s)),
+                      icon: const Icon(Icons.menu_book_outlined),
+                      label: Text(sklad.mistoCteni(s.otisk) == null ? 'Číst' : 'Číst dál'),
+                    ),
+                  ),
               if (z.text.isNotEmpty) SelectableText(z.text, style: const TextStyle(fontSize: 16, height: 1.6)),
               if (z.druh == DruhZdroje.odkaz) ...[
                 SelectableText(z.url, style: const TextStyle(fontSize: 15)),

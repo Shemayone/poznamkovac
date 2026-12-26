@@ -22,11 +22,38 @@ class _Prohlizec implements Platforma {
   @override
   bool get uchovavaSoubory => false;
 
-  @override
-  Future<bool> maSoubor(String otisk) async => _pamet.containsKey(otisk);
+  static const _podrzene = 'poznamkovac-soubory';
+
+  /// Soubory, které mají v prohlížeči zůstat. Bez https nebo v anonymním okně nemusí jít použít.
+  Future<T?> _uloziste<T>(Future<T?> Function(web.Cache) prace) async {
+    if (!web.window.isSecureContext) return null;
+    try {
+      return await prace(await web.window.caches.open(_podrzene).toDart);
+    } on Object {
+      return null;
+    }
+  }
+
+  static JSString _klic(String otisk) => 'soubor/$otisk'.toJS;
 
   @override
-  Future<Uint8List?> ctiSoubor(String otisk) async => _pamet[otisk];
+  Future<bool> maSoubor(String otisk) async =>
+      _pamet.containsKey(otisk) ||
+      (await _uloziste((u) async => await u.match(_klic(otisk)).toDart != null) ?? false);
+
+  @override
+  Future<Uint8List?> ctiSoubor(String otisk) async =>
+      _pamet[otisk] ??
+      await _uloziste((u) async {
+        final o = await u.match(_klic(otisk)).toDart;
+        return o == null ? null : _pamet[otisk] = (await o.arrayBuffer().toDart).toDart.asUint8List();
+      });
+
+  @override
+  Future<void> podrzSoubor(String otisk, Uint8List data) => _uloziste((u) async {
+    if (await u.match(_klic(otisk)).toDart == null) await u.put(_klic(otisk), web.Response(data.toJS)).toDart;
+    return null;
+  });
 
   @override
   Future<void> ulozSoubor(String otisk, Uint8List data) async => _pamet[otisk] = data;

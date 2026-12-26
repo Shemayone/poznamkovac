@@ -230,7 +230,7 @@ class _ZdrojFormularState extends State<ZdrojFormular> {
             textCapitalization: TextCapitalization.sentences,
           ),
           const SizedBox(height: 18),
-          if (uKnihy) ...[
+          if (uKnihy && widget.zdroj?.misto == null) ...[
             const _Popisek('Strana'),
             TextField(
               controller: _strana,

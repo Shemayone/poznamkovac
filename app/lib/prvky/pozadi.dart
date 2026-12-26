@@ -178,18 +178,20 @@ class _Kocky extends CustomPainter {
 
 /// Kočičí hlavička z loga.
 class KociciHlava extends StatelessWidget {
-  const KociciHlava({super.key, this.velikost = 24, this.barva = Colors.white});
+  const KociciHlava({super.key, this.velikost = 24, this.barva = Colors.white, this.vypln});
   final double velikost;
   final Color barva;
+  final Color? vypln;
 
   @override
   Widget build(BuildContext context) =>
-      ExcludeSemantics(child: CustomPaint(size: Size.square(velikost), painter: _Hlava(barva)));
+      ExcludeSemantics(child: CustomPaint(size: Size.square(velikost), painter: _Hlava(barva, vypln)));
 }
 
 class _Hlava extends CustomPainter {
-  _Hlava(this.barva);
+  _Hlava(this.barva, this.vypln);
   final Color barva;
+  final Color? vypln;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -199,19 +201,18 @@ class _Hlava extends CustomPainter {
       ..strokeWidth = 2
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
+    final obrys = Path()
+      ..moveTo(4, 3.5)
+      ..lineTo(9.5, 7)
+      ..lineTo(14.5, 7)
+      ..lineTo(20, 3.5)
+      ..lineTo(20, 13)
+      ..arcToPoint(const Offset(4, 13), radius: const Radius.elliptical(8, 7.5))
+      ..close();
+    canvas.scale(size.width / 24);
+    if (vypln case final v?) canvas.drawPath(obrys, Paint()..color = v);
     canvas
-      ..scale(size.width / 24)
-      ..drawPath(
-        Path()
-          ..moveTo(4, 3.5)
-          ..lineTo(9.5, 7)
-          ..lineTo(14.5, 7)
-          ..lineTo(20, 3.5)
-          ..lineTo(20, 13)
-          ..arcToPoint(const Offset(4, 13), radius: const Radius.elliptical(8, 7.5))
-          ..close(),
-        p,
-      )
+      ..drawPath(obrys, p)
       ..drawPath(
         Path()
           ..moveTo(11, 16)
@@ -225,5 +226,5 @@ class _Hlava extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Hlava old) => old.barva != barva;
+  bool shouldRepaint(_Hlava old) => old.barva != barva || old.vypln != vypln;
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -62,6 +63,20 @@ void main() {
   late ZkusebniFotak fotak;
   late List<String> dotazy;
   late bool dostupny;
+
+  // Bez skutečných písem má každé písmeno plnou šířku a obrazovky by se nevešly.
+  setUpAll(() async {
+    for (final (rodina, soubory) in [
+      ('Inter', ['Inter_400Regular', 'Inter_600SemiBold', 'Inter_700Bold']),
+      ('Nunito', ['Nunito_800ExtraBold', 'Nunito_900Black']),
+    ]) {
+      final l = FontLoader(rodina);
+      for (final s in soubory) {
+        l.addFont(rootBundle.load('assets/fonty/$s.ttf'));
+      }
+      await l.load();
+    }
+  });
 
   setUp(() {
     fotak = ZkusebniFotak();

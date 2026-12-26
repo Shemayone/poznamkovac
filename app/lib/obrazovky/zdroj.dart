@@ -75,7 +75,7 @@ class ZdrojObrazovka extends StatelessWidget {
                       label: 'Fotka ${i + 1} z ${z.soubory.length}',
                       button: true,
                       child: GestureDetector(
-                        onTap: () => otevri(context, _Prohlizec(z.soubory, i)),
+                        onTap: () => otevri(context, ProhlizecFotek(z.soubory, i)),
                         child: ClipRRect(borderRadius: BorderRadius.circular(16), child: Fotka(s.otisk)),
                       ),
                     ),
@@ -190,8 +190,8 @@ class _FotkaState extends State<Fotka> {
   );
 }
 
-class _Prohlizec extends StatelessWidget {
-  const _Prohlizec(this.fotky, this.prvni);
+class ProhlizecFotek extends StatelessWidget {
+  const ProhlizecFotek(this.fotky, this.prvni, {super.key});
   final List<Soubor> fotky;
   final int prvni;
 

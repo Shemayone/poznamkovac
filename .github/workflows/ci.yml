@@ -59,3 +59,22 @@ jobs:
         with: { channel: stable, flutter-version: 3.50.4, cache: true }
       # Bez podpisu: ověří, že se appka pro iPhone sestaví. Nainstalovat takhle nejde.
       - run: flutter build ios --release --no-codesign
+  docker:
+    needs: [server, appka]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t poznamkovac .
+      # Data musí přežít výměnu kontejneru, když zůstane disk.
+      - run: |
+          export H=zkusebni-heslo-123456
+          spust() { docker run -d --name pozn -p 8080:8080 -v data:/data -e POZNAMKOVAC_HESLO=$H poznamkovac; for i in $(seq 20); do curl -fs localhost:8080/ >/dev/null && return; sleep 1; done; docker logs pozn; exit 1; }
+          sync() { curl -fsS localhost:8080/api/sync -H "authorization: Bearer $H" -H 'content-type: application/json' -d "$1"; }
+          spust
+          curl -fs localhost:8080/ | grep -q Poznámkovač
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8080/api/stav)" = 401
+          sync '{"od":0,"zmeny":[{"druh":"blok","id":"maj","data":{"nazev":"Máj"},"upraveno":5}]}'
+          docker rm -f pozn
+          spust
+          sync '{"od":0}' | grep -q Máj
+

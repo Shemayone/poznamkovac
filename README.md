@@ -35,9 +35,11 @@ Kniha je další typ bloku, navázaný na dílo a autora.
 - knihy podle názvu nebo ISBN (katalog Národní knihovny ČR, Open Library) i ručně, poznámky s číslem strany
 - volné e-knihy z Městské knihovny v Praze se stáhnou ke knize
 - hledání bez ohledu na háčky a čárky
+- na počítači (od šířky 900 px) lišta s hledáním, nabídka typů, tabulka zdrojů s náhledem, ovládání klávesnicí a přetažení souboru do okna
+- ve webové verzi má každý blok vlastní adresu, takže jde uložit do záložek
 - všechno funguje offline, zařízení se dorovnávají přes vlastní server
 
-Zatím chybí: čtečka EPUB, sken čárového kódu a rozložení pro PC podle mockupu.
+Zatím chybí: čtečka EPUB a sken čárového kódu.
 
 ## Obsah
 
@@ -63,6 +65,17 @@ POZNAMKOVAC_HESLO='aspoň 16 znaků' ./target/release/poznamkovac-server
 | `POZNAMKOVAC_WEB` | složka se sestavenou webovou verzí | nic |
 
 Appka se k serveru připojí jen přes `https://`, před server proto patří reverzní proxy s certifikátem (třeba Caddy).
+
+### Northflank
+
+`Dockerfile` sestaví server i s webovou verzí appky. Https adresu dodá Northflank.
+
+1. Combined service z tohohle repa, větev `main`, build Dockerfile.
+2. Port 8080, HTTP, veřejný.
+3. Volume připojený do `/data`. **Bez něj se všechna data smažou při každém nasazení.**
+4. Jen jedna instance, databáze nesmí běžet dvakrát nad stejným diskem.
+5. Proměnná `POZNAMKOVAC_HESLO` jako secret, aspoň 16 znaků.
+6. U volume zapnout pravidelné zálohy.
 
 Appka:
 

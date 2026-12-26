@@ -92,7 +92,8 @@ class Styly {
       // Uvnitř @media stojí selektor až za další závorkou.
       final telo = cisty.lastIndexOf('{', zavreno);
       final zacatek = telo == otevreno ? od : otevreno + 1;
-      final selektory = cisty.substring(zacatek, telo).split('}').last;
+      // Před pravidlem může stát i @import nebo @charset ukončený středníkem.
+      final selektory = cisty.substring(zacatek, telo).split(RegExp('[;}]')).last;
       final v = Vlastnosti.zTextu(cisty.substring(telo + 1, zavreno));
       for (final s in selektory.split(',')) {
         final klic = s.trim();

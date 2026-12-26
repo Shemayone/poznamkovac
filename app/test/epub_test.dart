@@ -184,6 +184,7 @@ void main() {
     expect(s.pro('p', ['a'], 'font-weight: normal').tucne, isFalse);
     expect(s.pro('span', ['B'], null).kurziva, isTrue);
     expect(s.pro('p', [], null).skryte, isFalse);
+    expect(Styly.zCss('@import url(a.css); .v{font-style:italic}').pro('p', ['v'], null).kurziva, isTrue);
     expect(Styly.zCss('/* neukončený {').pro('p', [], null).skryte, isFalse);
   });
 

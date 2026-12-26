@@ -753,6 +753,7 @@ class _VzhledTextu extends StatelessWidget {
         style: IconButton.styleFrom(
           backgroundColor: motiv.papir,
           disabledBackgroundColor: motiv.papir,
+          visualDensity: VisualDensity.standard,
           fixedSize: const Size(48, 44),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         ),
@@ -780,6 +781,7 @@ class _VzhledTextu extends StatelessWidget {
       width: double.infinity,
       child: Wrap(
         alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
         spacing: 6,
         runSpacing: 6,
         children: [
@@ -800,6 +802,7 @@ class _VzhledTextu extends StatelessWidget {
                     style: OutlinedButton.styleFrom(
                       backgroundColor: m.papir,
                       foregroundColor: m.inkoust,
+                      visualDensity: VisualDensity.standard,
                       minimumSize: const Size(48, 44),
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       side: BorderSide(color: nazev == vzhled.motiv ? Barvy.ruzova : m.linka, width: 2),

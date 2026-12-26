@@ -24,6 +24,11 @@ void main() {
 
   /// Zápis do databáze běží mimo falešný čas testu.
   Future<void> klepni(WidgetTester t, Finder f) async {
+    // Dlouhé seznamy staví jen to, co je vidět, takže k položce může být potřeba dorolovat.
+    for (var i = 0; i < 20 && f.evaluate().isEmpty; i++) {
+      await t.drag(find.byType(Scrollable).last, const Offset(0, -200));
+      await t.pumpAndSettle();
+    }
     await t.ensureVisible(f);
     await t.pumpAndSettle();
     await t.tap(f);

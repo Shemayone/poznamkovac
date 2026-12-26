@@ -7,42 +7,85 @@ Downloading packages...
 Got dependencies!
 4 packages have newer versions incompatible with dependency constraints.
 Try `flutter pub outdated` for more information.
-00:00 +0: loading /home/runner/work/poznamkovac/poznamkovac/app/test/appka_test.dart
-00:00 +0: /home/runner/work/poznamkovac/poznamkovac/app/test/appka_test.dart: (setUpAll)
-00:00 +0: /home/runner/work/poznamkovac/poznamkovac/app/test/appka_test.dart: první blok, poznámka k němu a hledání
-00:01 +1: /home/runner/work/poznamkovac/poznamkovac/app/test/pocitac_test.dart: všechno se vejde na 360 px, písmo ×1.0
-00:02 +2: /home/runner/work/poznamkovac/poznamkovac/app/test/appka_test.dart: kniha vyplněná ručně se zařadí pod dílo a autora
-00:02 +3: /home/runner/work/poznamkovac/poznamkovac/app/test/pocitac_test.dart: všechno se vejde na 360 px, písmo ×2.0
-00:02 +4: /home/runner/work/poznamkovac/poznamkovac/app/test/appka_test.dart: nadblok jde přidat z výběru a rozkliknout
-00:03 +5: /home/runner/work/poznamkovac/poznamkovac/app/test/pocitac_test.dart: všechno se vejde na 900 px, písmo ×1.0
-00:03 +6: /home/runner/work/poznamkovac/poznamkovac/app/test/appka_test.dart: obrazovky se vejdou na malý telefon, písmo ×1.0
-00:04 +7: /home/runner/work/poznamkovac/poznamkovac/app/test/appka_test.dart: obrazovky se vejdou na malý telefon, písmo ×1.0
-00:04 +8: /home/runner/work/poznamkovac/poznamkovac/app/test/pocitac_test.dart: všechno se vejde na 1024 px, písmo ×1.0
-00:04 +9: /home/runner/work/poznamkovac/poznamkovac/app/test/appka_test.dart: obrazovky se vejdou na malý telefon, písmo ×2.0
-00:05 +10: /home/runner/work/poznamkovac/poznamkovac/app/test/appka_test.dart: obrazovky se vejdou na malý telefon, písmo ×2.0
-00:05 +11: /home/runner/work/poznamkovac/poznamkovac/app/test/appka_test.dart: obrazovky se vejdou na malý telefon, písmo ×2.0
-00:05 +12: /home/runner/work/poznamkovac/poznamkovac/app/test/appka_test.dart: obrazovky se vejdou na malý telefon, písmo ×2.0
-00:05 +13: /home/runner/work/poznamkovac/poznamkovac/app/test/pocitac_test.dart: z typu na blok, výběr v tabulce, řazení a podbloky
-00:06 +14: /home/runner/work/poznamkovac/poznamkovac/app/test/sklad_test.dart: bez serveru začíná s výchozími typy a po restartu má svoje data
-00:07 +15: /home/runner/work/poznamkovac/poznamkovac/app/test/pocitac_test.dart: změna šířky nezahodí rozepsané ani otevřený blok
-00:07 +16: /home/runner/work/poznamkovac/poznamkovac/app/test/pocitac_test.dart: změna šířky nezahodí rozepsané ani otevřený blok
-00:07 +17: /home/runner/work/poznamkovac/poznamkovac/app/test/pocitac_test.dart: změna šířky nezahodí rozepsané ani otevřený blok
-00:07 +18: /home/runner/work/poznamkovac/poznamkovac/app/test/pocitac_test.dart: změna šířky nezahodí rozepsané ani otevřený blok
-00:07 +19: /home/runner/work/poznamkovac/poznamkovac/app/test/pocitac_test.dart: změna šířky nezahodí rozepsané ani otevřený blok
-00:07 +20: /home/runner/work/poznamkovac/poznamkovac/app/test/pocitac_test.dart: změna šířky nezahodí rozepsané ani otevřený blok
-00:07 +21: /home/runner/work/poznamkovac/poznamkovac/app/test/pocitac_test.dart: změna šířky nezahodí rozepsané ani otevřený blok
-00:07 +22: /home/runner/work/poznamkovac/poznamkovac/app/test/pocitac_test.dart: změna šířky nezahodí rozepsané ani otevřený blok
-00:07 +23: /home/runner/work/poznamkovac/poznamkovac/app/test/pocitac_test.dart: změna šířky nezahodí rozepsané ani otevřený blok
-00:07 +24: /home/runner/work/poznamkovac/poznamkovac/app/test/pocitac_test.dart: změna šířky nezahodí rozepsané ani otevřený blok
-00:07 +25: /home/runner/work/poznamkovac/poznamkovac/app/test/pocitac_test.dart: změna šířky nezahodí rozepsané ani otevřený blok
-00:07 +26: /home/runner/work/poznamkovac/poznamkovac/app/test/pocitac_test.dart: změna šířky nezahodí rozepsané ani otevřený blok
-00:07 +27: /home/runner/work/poznamkovac/poznamkovac/app/test/pocitac_test.dart: změna šířky nezahodí rozepsané ani otevřený blok
-00:07 +28: /home/runner/work/poznamkovac/poznamkovac/app/test/pocitac_test.dart: formulář otevřený na úzkém okně jde po roztažení zavřít klávesou
-00:08 +29: /home/runner/work/poznamkovac/poznamkovac/app/test/pocitac_test.dart: uložená poznámka zavře okno bez ptaní a je v tabulce
-00:08 +30: /home/runner/work/poznamkovac/poznamkovac/app/test/pocitac_test.dart: Ctrl+K hledá, Enter otevře první výsledek a Escape hledání zruší
-00:08 +31: /home/runner/work/poznamkovac/poznamkovac/app/test/pocitac_test.dart: Tab projde lištu, pak nabídku a pak stránku
-00:09 +32: /home/runner/work/poznamkovac/poznamkovac/app/test/pocitac_test.dart: adresa bloku se hlásí prohlížeči a zpátky vede na úvod
-00:09 +33: /home/runner/work/poznamkovac/poznamkovac/app/test/pocitac_test.dart: neznámá adresa vede na úvod
-00:09 +34: /home/runner/work/poznamkovac/poznamkovac/app/test/pocitac_test.dart: cesta z nadbloků je nejdelší možná a kruh ji nezacyklí
-00:09 +35: /home/runner/work/poznamkovac/poznamkovac/app/test/pocitac_test.dart: (tearDownAll)
-00:09 +35: All tests passed!
+00:00 +0: loading /home/runner/work/poznamkovac/poznamkovac/app/test/sken_test.dart
+00:00 +0: /home/runner/work/poznamkovac/poznamkovac/app/test/sken_test.dart: (setUpAll)
+00:00 +0: /home/runner/work/poznamkovac/poznamkovac/app/test/sken_test.dart: jiný kód odmítne a skenuje dál, ISBN rovnou vyhledá
+00:01 +1: /home/runner/work/poznamkovac/poznamkovac/app/test/appka_test.dart: první blok, poznámka k němu a hledání
+00:02 +2: /home/runner/work/poznamkovac/poznamkovac/app/test/appka_test.dart: první blok, poznámka k němu a hledání
+00:02 +3: /home/runner/work/poznamkovac/poznamkovac/app/test/sken_test.dart: bez spojení ISBN zůstane i pro ruční vyplnění, server: false
+00:02 +4: /home/runner/work/poznamkovac/poznamkovac/app/test/appka_test.dart: kniha vyplněná ručně se zařadí pod dílo a autora
+00:03 +5: /home/runner/work/poznamkovac/poznamkovac/app/test/sken_test.dart: zamítnutý foťák jde zkusit znovu nebo ISBN napsat
+00:03 +6: /home/runner/work/poznamkovac/poznamkovac/app/test/appka_test.dart: nadblok jde přidat z výběru a rozkliknout
+00:03 +7: /home/runner/work/poznamkovac/poznamkovac/app/test/appka_test.dart: nadblok jde přidat z výběru a rozkliknout
+00:03 +8: /home/runner/work/poznamkovac/poznamkovac/app/test/sken_test.dart: světlo a zavření
+00:04 +9: /home/runner/work/poznamkovac/poznamkovac/app/test/appka_test.dart: obrazovky se vejdou na malý telefon, písmo ×1.0
+00:04 +10: /home/runner/work/poznamkovac/poznamkovac/app/test/appka_test.dart: obrazovky se vejdou na malý telefon, písmo ×1.0
+00:04 +11: /home/runner/work/poznamkovac/poznamkovac/app/test/appka_test.dart: obrazovky se vejdou na malý telefon, písmo ×1.0
+00:05 +12: /home/runner/work/poznamkovac/poznamkovac/app/test/sken_test.dart: vejde se s dvojnásobným písmem na Size(1280.0, 800.0)
+00:05 +13: /home/runner/work/poznamkovac/poznamkovac/app/test/appka_test.dart: obrazovky se vejdou na malý telefon, písmo ×2.0
+00:06 +14: /home/runner/work/poznamkovac/poznamkovac/app/test/appka_test.dart: obrazovky se vejdou na malý telefon, písmo ×2.0
+00:06 +15: /home/runner/work/poznamkovac/poznamkovac/app/test/appka_test.dart: obrazovky se vejdou na malý telefon, písmo ×2.0
+00:06 +16: /home/runner/work/poznamkovac/poznamkovac/app/test/eknihy_test.dart: obrazovky e-kniha se stáhne rovnou při přidání knihy
+00:08 +17: /home/runner/work/poznamkovac/poznamkovac/app/test/eknihy_test.dart: obrazovky e-kniha se stáhne rovnou při přidání knihy
+00:08 +18: /home/runner/work/poznamkovac/poznamkovac/app/test/eknihy_test.dart: obrazovky e-kniha se stáhne rovnou při přidání knihy
+00:08 +19: /home/runner/work/poznamkovac/poznamkovac/app/test/eknihy_test.dart: obrazovky e-kniha se stáhne rovnou při přidání knihy
+00:08 +20: /home/runner/work/poznamkovac/poznamkovac/app/test/eknihy_test.dart: obrazovky e-kniha se stáhne rovnou při přidání knihy
+00:08 +21: /home/runner/work/poznamkovac/poznamkovac/app/test/epub_test.dart: archiv poškozený soubor skončí srozumitelnou chybou
+00:08 +22: /home/runner/work/poznamkovac/poznamkovac/app/test/eknihy_test.dart: obrazovky stránka knihy nabídne stažení i náhradní cestu, písmo ×1.0
+00:08 +23: /home/runner/work/poznamkovac/poznamkovac/app/test/eknihy_test.dart: obrazovky stránka knihy nabídne stažení i náhradní cestu, písmo ×1.0
+00:08 +24: /home/runner/work/poznamkovac/poznamkovac/app/test/eknihy_test.dart: obrazovky stránka knihy nabídne stažení i náhradní cestu, písmo ×1.0
+00:08 +25: /home/runner/work/poznamkovac/poznamkovac/app/test/eknihy_test.dart: obrazovky stránka knihy nabídne stažení i náhradní cestu, písmo ×1.0
+00:08 +26: /home/runner/work/poznamkovac/poznamkovac/app/test/eknihy_test.dart: obrazovky stránka knihy nabídne stažení i náhradní cestu, písmo ×1.0
+00:09 +27: /home/runner/work/poznamkovac/poznamkovac/app/test/epub_test.dart: kniha chyby ve značkách a hluboké vnoření knihu neshodí
+00:09 +28: /home/runner/work/poznamkovac/poznamkovac/app/test/eknihy_test.dart: obrazovky stránka knihy nabídne stažení i náhradní cestu, písmo ×2.0
+00:09 +29: /home/runner/work/poznamkovac/poznamkovac/app/test/eknihy_test.dart: obrazovky stránka knihy nabídne stažení i náhradní cestu, písmo ×2.0
+00:09 +30: /home/runner/work/poznamkovac/poznamkovac/app/test/eknihy_test.dart: obrazovky stránka knihy nabídne stažení i náhradní cestu, písmo ×2.0
+00:09 +31: /home/runner/work/poznamkovac/poznamkovac/app/test/eknihy_test.dart: obrazovky stránka knihy nabídne stažení i náhradní cestu, písmo ×2.0
+00:09 +32: /home/runner/work/poznamkovac/poznamkovac/app/test/eknihy_test.dart: obrazovky stránka knihy nabídne stažení i náhradní cestu, písmo ×2.0
+00:09 +33: /home/runner/work/poznamkovac/poznamkovac/app/test/eknihy_test.dart: obrazovky stránka knihy nabídne stažení i náhradní cestu, písmo ×2.0
+00:09 +34: /home/runner/work/poznamkovac/poznamkovac/app/test/eknihy_test.dart: obrazovky stránka knihy nabídne stažení i náhradní cestu, písmo ×2.0
+00:10 +35: /home/runner/work/poznamkovac/poznamkovac/app/test/eknihy_test.dart: obrazovky (tearDownAll)
+00:10 +35: /home/runner/work/poznamkovac/poznamkovac/app/test/ctecka_test.dart: (setUpAll)
+00:10 +35: /home/runner/work/poznamkovac/poznamkovac/app/test/ctecka_test.dart: kniha se otevře a pamatuje si místo i vzhled
+00:11 +36: /home/runner/work/poznamkovac/poznamkovac/app/test/ctecka_test.dart: kniha se otevře a pamatuje si místo i vzhled
+00:11 +37: /home/runner/work/poznamkovac/poznamkovac/app/test/ctecka_test.dart: kniha se otevře a pamatuje si místo i vzhled
+00:11 +38: /home/runner/work/poznamkovac/poznamkovac/app/test/ctecka_test.dart: kniha se otevře a pamatuje si místo i vzhled
+00:11 +39: /home/runner/work/poznamkovac/poznamkovac/app/test/ctecka_test.dart: kniha se otevře a pamatuje si místo i vzhled
+00:13 +40: /home/runner/work/poznamkovac/poznamkovac/app/test/pocitac_test.dart: všechno se vejde na 360 px, písmo ×1.0
+00:13 +41: /home/runner/work/poznamkovac/poznamkovac/app/test/ctecka_test.dart: změna písma nechá na obrazovce stejné místo
+00:14 +42: /home/runner/work/poznamkovac/poznamkovac/app/test/ctecka_test.dart: změna písma nechá na obrazovce stejné místo
+00:15 +43: /home/runner/work/poznamkovac/poznamkovac/app/test/ctecka_test.dart: změna písma nechá na obrazovce stejné místo
+00:15 +44: /home/runner/work/poznamkovac/poznamkovac/app/test/pocitac_test.dart: všechno se vejde na 900 px, písmo ×2.0
+00:15 +45: /home/runner/work/poznamkovac/poznamkovac/app/test/ctecka_test.dart: kapitoly, obsah, záložka a odkaz s návratem
+00:16 +46: /home/runner/work/poznamkovac/poznamkovac/app/test/ctecka_test.dart: kapitoly, obsah, záložka a odkaz s návratem
+00:17 +47: /home/runner/work/poznamkovac/poznamkovac/app/test/ctecka_test.dart: kapitoly, obsah, záložka a odkaz s návratem
+00:17 +48: /home/runner/work/poznamkovac/poznamkovac/app/test/pocitac_test.dart: všechno se vejde na 1440 px, písmo ×1.0
+00:17 +49: /home/runner/work/poznamkovac/poznamkovac/app/test/ctecka_test.dart: poznámka k označenému textu
+00:18 +50: /home/runner/work/poznamkovac/poznamkovac/app/test/ctecka_test.dart: poznámka k označenému textu
+00:18 +51: /home/runner/work/poznamkovac/poznamkovac/app/test/ctecka_test.dart: poznámka k označenému textu
+00:19 +52: /home/runner/work/poznamkovac/poznamkovac/app/test/ctecka_test.dart: poznámka k označenému textu
+00:20 +53: /home/runner/work/poznamkovac/poznamkovac/app/test/pocitac_test.dart: formulář otevřený na úzkém okně jde po roztažení zavřít klávesou
+00:20 +54: /home/runner/work/poznamkovac/poznamkovac/app/test/ctecka_test.dart: poškozená kapitola skončí vysvětlením
+00:20 +55: /home/runner/work/poznamkovac/poznamkovac/app/test/pocitac_test.dart: uložená poznámka zavře okno bez ptaní a je v tabulce
+00:20 +56: /home/runner/work/poznamkovac/poznamkovac/app/test/ctecka_test.dart: čtečka se vejde na malý telefon s dvojnásobným písmem
+00:21 +57: /home/runner/work/poznamkovac/poznamkovac/app/test/ctecka_test.dart: čtečka se vejde na malý telefon s dvojnásobným písmem
+00:21 +58: /home/runner/work/poznamkovac/poznamkovac/app/test/ctecka_test.dart: čtečka se vejde na malý telefon s dvojnásobným písmem
+00:21 +59: /home/runner/work/poznamkovac/poznamkovac/app/test/ctecka_test.dart: čtečka se vejde na malý telefon s dvojnásobným písmem
+00:21 +60: /home/runner/work/poznamkovac/poznamkovac/app/test/ctecka_test.dart: čtečka se vejde na malý telefon s dvojnásobným písmem
+00:21 +61: /home/runner/work/poznamkovac/poznamkovac/app/test/ctecka_test.dart: čtečka se vejde na malý telefon s dvojnásobným písmem
+00:22 +62: /home/runner/work/poznamkovac/poznamkovac/app/test/ctecka_test.dart: data místo čtení, záložky a poznámky se přenesou na druhé zařízení
+00:22 +63: /home/runner/work/poznamkovac/poznamkovac/app/test/ctecka_test.dart: (tearDownAll)
+00:22 +63: /home/runner/work/poznamkovac/poznamkovac/app/test/sklad_test.dart: bez serveru začíná s výchozími typy a po restartu má svoje data
+00:22 +64: /home/runner/work/poznamkovac/poznamkovac/app/test/sklad_test.dart: bez serveru vazby neudělají kruh
+00:22 +65: /home/runner/work/poznamkovac/poznamkovac/app/test/sklad_test.dart: bez serveru zdroje z podbloků jdou přes všechny úrovně a nezdvojí se
+00:22 +66: /home/runner/work/poznamkovac/poznamkovac/app/test/sklad_test.dart: bez serveru smazání bloku nechá zdroje, které patří i jinam
+00:22 +67: /home/runner/work/poznamkovac/poznamkovac/app/test/sklad_test.dart: bez serveru hledání nehledí na háčky a řadí podle shody názvu
+00:22 +68: /home/runner/work/poznamkovac/poznamkovac/app/test/sklad_test.dart: bez serveru typ jde smazat, jen když ho nic nepoužívá
+00:22 +69: /home/runner/work/poznamkovac/poznamkovac/app/test/sklad_test.dart: server data i soubory se přenesou na druhé zařízení
+00:22 +70: /home/runner/work/poznamkovac/poznamkovac/app/test/sklad_test.dart: server offline úprava zůstane a odešle se po připojení
+00:22 +71: /home/runner/work/poznamkovac/poznamkovac/app/test/sklad_test.dart: server vyhraje pozdější úprava, na obou zařízeních stejně
+00:22 +72: /home/runner/work/poznamkovac/poznamkovac/app/test/sklad_test.dart: server úprava během synchronizace se neztratí
+00:22 +73: /home/runner/work/poznamkovac/poznamkovac/app/test/sklad_test.dart: server smazání se projeví i jinde
+00:22 +74: /home/runner/work/poznamkovac/poznamkovac/app/test/sklad_test.dart: server upravený výchozí typ nepřepíše čerstvě připojené zařízení
+00:22 +75: /home/runner/work/poznamkovac/poznamkovac/app/test/sklad_test.dart: server špatné heslo ani nešifrovaná adresa se neuloží
+00:22 +76: All tests passed!

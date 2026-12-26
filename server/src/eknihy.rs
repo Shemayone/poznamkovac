@@ -5,6 +5,7 @@
 //! Protokol neumí hledat, proto si server seznam jednou za čas stáhne a hledá v něm sám.
 //! Soubory se stahují po jednom, až když si o ně uživatel řekne.
 
+use std::collections::HashSet;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, RwLock};
@@ -196,6 +197,9 @@ impl Eknihy {
         // Novější vydání mají vyšší číslo a bývají lépe zpracovaná.
         nalezene
             .sort_by_key(|(shoda, t)| (*shoda, t.epub.is_none(), std::cmp::Reverse(t.id.parse::<u64>().unwrap_or(0))));
+        // Starší vydání téhož titulu by jen pletlo.
+        let mut videne = HashSet::new();
+        nalezene.retain(|(_, t)| videne.insert((slova(&t.nazev), slova(&t.autori.join(" ")))));
         Nalezene {
             eknihy: nalezene.into_iter().take(NEJVIC_NALEZENYCH).map(|(shoda, t)| t.ven(shoda == 0)).collect(),
             pripravuje_se: bezi && seznam.stazeno == 0,
@@ -342,7 +346,8 @@ impl Hledana {
         }
         let (hlavni, cely) = (slova(hlavni_nazev(&t.nazev)), slova(&t.nazev));
         if self.hlavni == hlavni || self.cely == cely {
-            Some(0)
+            // Bez autora v záznamu není jisté, že nejde třeba o sborník stejného jména.
+            Some(if autor || self.autor.is_empty() { 0 } else { 1 })
         } else if !autor {
             None
         } else if cely.starts_with(&self.hlavni) || !hlavni.is_empty() && self.cely.starts_with(&hlavni) {
@@ -510,11 +515,12 @@ mod tests {
         );
         let najdi = |n, a| e.hledej(n, a).eknihy.into_iter().map(|k| (k.id, k.presna)).collect::<Vec<_>>();
         let ano = |id: &str| (id.to_owned(), true);
-        assert_eq!(najdi("Máj: báseň", "K. H. Mácha"), [ano("2"), ano("1"), ano("9")]);
+        assert_eq!(najdi("Máj: báseň", "K. H. Mácha"), [ano("2")]);
         assert_eq!(najdi("KYTICE", "Erben, Karel Jaromír"), [ano("6")]);
         assert_eq!(najdi("Osudy dobrého vojáka Švejka", "Jaroslav Hašek"), [("5".to_owned(), false)]);
         assert_eq!(najdi("Povídky", "Jan Neruda"), [("4".to_owned(), false)]);
-        assert_eq!(najdi("Gilgameš", "Kdokoli"), [ano("7")]);
+        assert_eq!(najdi("Gilgameš", ""), [ano("7")]);
+        assert_eq!(najdi("Gilgameš", "Kdokoli"), [("7".to_owned(), false)]);
         assert_eq!(najdi("Povídky", ""), []);
         assert_eq!(najdi("Babička", "Božena Němcová"), []);
         assert_eq!(najdi("", "Jan Neruda"), []);

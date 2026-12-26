@@ -13,6 +13,8 @@ jobs:
       - run: cd server && cargo build --release --locked
       - run: cd app && flutter pub get && flutter build web --release --no-web-resources-cdn
       - run: cd zkouska && npm init -y >/dev/null && npm i playwright >/dev/null && npx playwright install --with-deps chromium >/dev/null
+      - uses: actions/cache@v4
+        with: { path: /tmp/data/eknihy.json, key: seznam-eknih }
       - run: bash zkouska/zkouska.sh
       - if: always()
         run: |

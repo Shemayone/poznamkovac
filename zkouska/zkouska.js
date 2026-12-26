@@ -9,12 +9,12 @@ try{
 await p.goto('http://127.0.0.1:8080/');await p.locator('flt-semantics-placeholder').waitFor({state:'attached',timeout:60000});
 await p.evaluate(()=>document.querySelector('flt-semantics-placeholder').click());await p.waitForTimeout(1500);await vypis('úvod');
 await btn('Nastavení').click();await p.waitForTimeout(800);await vypis('nastavení');
-const pole=p.locator('input');console.log('polí',await pole.count());
+const pole=p.locator('input:not([type=submit]):not([type=checkbox])');console.log('polí',await pole.count());
 await pole.last().click();await p.waitForTimeout(300);await p.keyboard.type('zkusebni-heslo-1234');await f('nastaveni');
 await btn(/Připojit|Přihlásit|Uložit/).click();await p.waitForTimeout(3000);await vypis('po přihlášení');
 await btn('Zpět').click();await p.waitForTimeout(800);
 await btn('Přidat',{exact:false}).click();await p.waitForTimeout(800);await btn('Knihu').click();await p.waitForTimeout(500);
-await p.locator('input').first().click();await p.keyboard.type(w<500?'Kytice Erben':'Válka s mloky Čapek');await btn('Hledat').click();
+await p.locator('input:not([type=submit]):not([type=checkbox])').first().click();await p.keyboard.type(w<500?'Kytice Erben':'Válka s mloky Čapek');await btn('Hledat').click();
 await p.getByText('EPUB zdarma ke stažení').first().waitFor({timeout:40000}).catch(()=>console.log('BEZ ŠTÍTKU'));await f('vysledky');await vypis('výsledky');
 await p.getByText('EPUB zdarma ke stažení').first().click();await p.waitForTimeout(1000);await f('udaje');await vypis('údaje');
 const volba=p.getByRole('checkbox').first();console.log('volba',await volba.getAttribute('aria-checked').catch(()=>'?'));

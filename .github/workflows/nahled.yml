@@ -1,0 +1,15 @@
+name: Náhled
+on: { push: { branches: [nahled] } }
+permissions: { contents: write }
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: 3.50.4, cache: true }
+      - run: cd app && flutter build web --release --no-web-resources-cdn
+      - run: |
+          cd app/build/web && git init -q -b nahled-web && git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm nahled
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" nahled-web

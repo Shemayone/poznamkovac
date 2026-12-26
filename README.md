@@ -61,6 +61,17 @@ POZNAMKOVAC_HESLO='aspoň 16 znaků' ./target/release/poznamkovac-server
 
 Appka se k serveru připojí jen přes `https://`, před server proto patří reverzní proxy s certifikátem (třeba Caddy).
 
+### Northflank
+
+`Dockerfile` sestaví server i s webovou verzí appky. Https adresu dodá Northflank.
+
+1. Combined service z tohohle repa, větev `main`, build Dockerfile.
+2. Port 8080, HTTP, veřejný.
+3. Volume připojený do `/data`. **Bez něj se všechna data smažou při každém nasazení.**
+4. Jen jedna instance, databáze nesmí běžet dvakrát nad stejným diskem.
+5. Proměnná `POZNAMKOVAC_HESLO` jako secret, aspoň 16 znaků.
+6. U volume zapnout pravidelné zálohy.
+
 Appka:
 
 ```sh

@@ -1,7 +1,11 @@
 # Server i s webovou verzí appky v jednom kontejneru.
 # Data jsou v /data a musí tam být připojený trvalý disk, jinak zmizí s kontejnerem.
 
-FROM ghcr.io/cirruslabs/flutter:3.50.4 AS web
+FROM debian:trixie-slim AS web
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl git unzip xz-utils && rm -rf /var/lib/apt/lists/*
+RUN git clone --depth 1 --branch 3.50.4 https://github.com/flutter/flutter.git /opt/flutter
+ENV PATH=/opt/flutter/bin:$PATH
+RUN flutter config --no-analytics && flutter precache --web
 WORKDIR /app
 COPY app/pubspec.yaml app/pubspec.lock ./
 RUN flutter pub get

@@ -1,0 +1,21 @@
+name: Náhled čtečky
+on: { push: { branches: [nahled-ctecka] } }
+permissions: { contents: write }
+concurrency: { group: nahled-ctecka, cancel-in-progress: true }
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: 3.50.4, cache: true }
+      - run: |
+          mkdir -p nahled; cd app
+          flutter pub get 2>&1 | tee ../nahled/pub.txt
+          cp pubspec.lock ../nahled/
+          flutter analyze > ../nahled/analyze.txt 2>&1 || true
+          flutter test --no-color -r expanded > ../nahled/test.txt 2>&1 || true
+          flutter build web --release --no-web-resources-cdn > ../nahled/build.txt 2>&1 && cp -r build/web ../nahled/web || true
+          cd ..; git add -f nahled
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "Výsledek náhledu"
+          git push origin HEAD:nahled-ctecka

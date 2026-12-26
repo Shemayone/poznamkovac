@@ -1,0 +1,32 @@
+name: Náhled skenu
+on:
+  push:
+    branches: [nahled-sken]
+permissions: { contents: write }
+concurrency: { group: nahled-sken, cancel-in-progress: true }
+jobs:
+  web:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: 3.50.4, cache: true }
+      - run: flutter pub get
+        working-directory: app
+      - name: zámek zpátky do větve
+        run: |
+          mkdir -p vysledek && cp app/pubspec.lock vysledek/
+          git config user.name ci; git config user.email ci@localhost
+          git add -f vysledek && git commit -m zamek && git push || true
+      - run: flutter analyze
+        working-directory: app
+        continue-on-error: true
+      - run: flutter test
+        working-directory: app
+        continue-on-error: true
+      - run: flutter build web --release --no-web-resources-cdn
+        working-directory: app
+      - run: |
+          rm -rf vysledek/web && cp -r app/build/web vysledek/web
+          git add -f vysledek && git commit -m web && git push

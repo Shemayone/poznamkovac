@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/sklad.dart';
 import '../data/zaznam.dart';
 import '../main.dart';
+import '../pocitac/okno.dart';
 import '../prvky/prvky.dart';
 import '../prvky/vzhled.dart';
 import 'uvod.dart';
@@ -48,7 +49,7 @@ class UpravaTypu extends StatefulWidget {
   State<UpravaTypu> createState() => _UpravaTypuState();
 }
 
-class _UpravaTypuState extends State<UpravaTypu> {
+class _UpravaTypuState extends State<UpravaTypu> with Rozepsane {
   late final Typ? _typ = widget.id == null ? null : SkladScope.cti(context).typ(widget.id!);
   late final _nazev = TextEditingController(text: _typ?.nazev);
   late var _barva = _typ?.barva ?? barvyTypu.keys.first;
@@ -56,6 +57,18 @@ class _UpravaTypuState extends State<UpravaTypu> {
     for (final p in _typ?.pole ?? const <Pole>[]) (id: p.id, nazev: TextEditingController(text: p.nazev)),
   ];
   String? _chyba;
+  late final String _puvodne;
+
+  String _obsah() => [_nazev.text, _barva, for (final p in _pole) p.nazev.text].join('\n');
+
+  @override
+  void initState() {
+    super.initState();
+    _puvodne = _obsah();
+  }
+
+  @override
+  bool rozepsano() => _obsah() != _puvodne;
 
   /// Pole knihy plní katalog, proto je nejde odebrat.
   bool _pevne(String pole) =>

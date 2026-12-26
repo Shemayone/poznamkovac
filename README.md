@@ -32,9 +32,11 @@ Kniha je další typ bloku, navázaný na dílo a autora.
 - zdroje: soubory, fotky, odkazy a poznámky, jeden zdroj může patřit k více blokům
 - knihy podle názvu nebo ISBN (katalog Národní knihovny ČR, Open Library) i ručně, poznámky s číslem strany
 - hledání bez ohledu na háčky a čárky
+- na počítači (od šířky 900 px) lišta s hledáním, nabídka typů, tabulka zdrojů s náhledem, ovládání klávesnicí a přetažení souboru do okna
+- ve webové verzi má každý blok vlastní adresu, takže jde uložit do záložek
 - všechno funguje offline, zařízení se dorovnávají přes vlastní server
 
-Zatím chybí: čtečka EPUB, stahování volných e-knih, sken čárového kódu a rozložení pro PC podle mockupu.
+Zatím chybí: čtečka EPUB, stahování volných e-knih a sken čárového kódu.
 
 ## Obsah
 

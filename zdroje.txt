@@ -1,0 +1,9 @@
+$C/file_picker-*/lib
+$C/file_picker_platform_interface-*/lib
+$C/cross_file-*/lib
+$C/material_ui-*/lib/src/page.dart
+$C/material_ui-*/lib/src/app.dart
+$F/flutter_web_plugins/lib
+$F/flutter/lib/src/widgets/routes.dart
+$F/flutter/lib/src/widgets/pages.dart
+$F/flutter/lib/src/widgets/navigator.dart

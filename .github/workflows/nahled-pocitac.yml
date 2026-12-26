@@ -1,0 +1,27 @@
+name: Náhled PC
+on: { push: { branches: [nahled-pocitac] } }
+permissions: { contents: write }
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: 3.50.4, cache: true }
+      - run: |
+          mkdir -p vystup; cd app
+          flutter pub get > ../vystup/pub.txt 2>&1
+          cp pubspec.lock ../vystup/pubspec.lock
+          flutter analyze > ../vystup/analyze.txt 2>&1 || true
+          flutter test --reporter expanded > ../vystup/test.txt 2>&1 || true
+          flutter build web --release --no-web-resources-cdn > ../vystup/build.txt 2>&1 || true
+          rm -rf ../vystup/web; cp -r build/web ../vystup/web || true
+          if [ -f ../zdroje.txt ]; then
+            C=~/.pub-cache/hosted/pub.dev; F=$FLUTTER_ROOT/packages
+            rm -rf ../vystup/zdroje; mkdir -p ../vystup/zdroje
+            while read -r l; do eval "cp --parents -r $l ../vystup/zdroje/" || true; done < ../zdroje.txt
+          fi
+      - run: |
+          git add -Af vystup
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "Výstup náhledu"
+          git push

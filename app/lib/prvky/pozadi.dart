@@ -23,7 +23,9 @@ class Pozadi extends StatefulWidget {
 class _PozadiState extends State<Pozadi> with SingleTickerProviderStateMixin {
   static const _naFotku = 8;
   late final _cas = AnimationController(vsync: this);
-  final _nactene = <String, Uint8List>{};
+
+  /// Společné pro všechny obrazovky, aby se fotky při přechodu neblikaly načítáním.
+  static final _nactene = <String, Uint8List>{};
   var _otisky = const <String>[];
 
   @override
@@ -45,8 +47,10 @@ class _PozadiState extends State<Pozadi> with SingleTickerProviderStateMixin {
   void _spust() {
     final doba = Duration(seconds: _naFotku * max(3, _nactene.length));
     if (_cas.isAnimating && _cas.duration == doba) return;
+    // Začíná se podle hodin, takže pozadí na další obrazovce plynule naváže.
     _cas
       ..duration = doba
+      ..value = DateTime.now().millisecondsSinceEpoch % doba.inMilliseconds / doba.inMilliseconds
       ..repeat();
   }
 

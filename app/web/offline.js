@@ -16,7 +16,8 @@ self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (u) => u.waitUntil(self.clients.claim()));
 
 self.addEventListener('message', (u) => {
-  const adresy = (Array.isArray(u.data) ? u.data : []).filter((a) => patriSem(new URL(a)));
+  // Úvodní stránka zastoupí bez připojení i adresy bloků, které se ještě neotevřely.
+  const adresy = [self.registration.scope, ...(Array.isArray(u.data) ? u.data : [])].filter((a) => patriSem(new URL(a)));
   u.waitUntil(Promise.allSettled(adresy.map(async (a) => uloz(a, await fetch(a)))));
 });
 

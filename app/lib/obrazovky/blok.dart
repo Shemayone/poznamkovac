@@ -3,12 +3,15 @@ import 'package:material_ui/material_ui.dart';
 import '../data/sklad.dart';
 import '../data/zaznam.dart';
 import '../main.dart';
+import '../pocitac/ram.dart';
+import '../pocitac/rozlozeni.dart';
+import '../pocitac/stranka_bloku.dart';
 import '../prvky/pozadi.dart';
 import '../prvky/ekniha.dart';
 import '../prvky/prvky.dart';
 import '../prvky/vzhled.dart';
 import 'pridat.dart';
-import 'uvod.dart';
+import 'trasy.dart';
 import 'zdroj.dart';
 
 class BlokObrazovka extends StatefulWidget {
@@ -22,6 +25,9 @@ class BlokObrazovka extends StatefulWidget {
 class _BlokObrazovkaState extends State<BlokObrazovka> {
   var _zPodbloku = false;
 
+  /// Výběr a řazení v rozložení pro PC. Drží se tady, aby přežily zúžení okna.
+  final _tabulka = StavTabulky();
+
   @override
   void initState() {
     super.initState();
@@ -34,6 +40,23 @@ class _BlokObrazovkaState extends State<BlokObrazovka> {
   Widget build(BuildContext context) {
     final sklad = SkladScope.of(context);
     final blok = sklad.blok(widget.id);
+    return NazevStranky(blok?.nazev, child: jePocitac(context) ? _pocitac(blok) : _telefon(sklad, blok));
+  }
+
+  Widget _pocitac(Blok? blok) => RamPocitace(
+    blok: blok,
+    child: blok == null
+        ? const BlokNeniTu()
+        : StrankaBloku(
+            blok: blok,
+            stav: _tabulka,
+            onUprav: () => _uprav(blok),
+            onNadblok: () => _pridejNadblok(blok),
+            onPodblok: () => _pridejPodblok(blok),
+          ),
+  );
+
+  Widget _telefon(Sklad sklad, Blok? blok) {
     if (blok == null) {
       return Scaffold(
         appBar: AppBar(),

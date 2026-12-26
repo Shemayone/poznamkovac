@@ -86,7 +86,7 @@ class ZdrojObrazovka extends StatelessWidget {
                 SelectableText(z.url, style: const TextStyle(fontSize: 15)),
                 const SizedBox(height: 12),
                 FilledButton.icon(
-                  onPressed: () => _otevriOdkaz(context, z.url),
+                  onPressed: () => otevriOdkaz(context, z.url),
                   icon: const Icon(Icons.open_in_new),
                   label: const Text('Otevřít stránku'),
                 ),
@@ -99,7 +99,7 @@ class ZdrojObrazovka extends StatelessWidget {
                       label: 'Fotka ${i + 1} z ${z.soubory.length}',
                       button: true,
                       child: GestureDetector(
-                        onTap: () => otevri(context, _Prohlizec(z.soubory, i)),
+                        onTap: () => otevri(context, ProhlizecFotek(z.soubory, i)),
                         child: ClipRRect(borderRadius: BorderRadius.circular(16), child: Fotka(s.otisk)),
                       ),
                     ),
@@ -123,13 +123,13 @@ class ZdrojObrazovka extends StatelessWidget {
       ),
     );
   }
+}
 
-  static Future<void> _otevriOdkaz(BuildContext context, String url) async {
-    final u = Uri.tryParse(url);
-    final jde = u != null && (u.scheme == 'https' || u.scheme == 'http');
-    if (!jde || !await launchUrl(u, mode: LaunchMode.externalApplication)) {
-      if (context.mounted) hlaska(context, 'Stránku se nepodařilo otevřít.');
-    }
+Future<void> otevriOdkaz(BuildContext context, String url) async {
+  final u = Uri.tryParse(url);
+  final jde = u != null && (u.scheme == 'https' || u.scheme == 'http');
+  if (!jde || !await launchUrl(u, mode: LaunchMode.externalApplication)) {
+    if (context.mounted) hlaska(context, 'Stránku se nepodařilo otevřít.');
   }
 }
 
@@ -221,8 +221,8 @@ class _FotkaState extends State<Fotka> {
   );
 }
 
-class _Prohlizec extends StatelessWidget {
-  const _Prohlizec(this.fotky, this.prvni);
+class ProhlizecFotek extends StatelessWidget {
+  const ProhlizecFotek(this.fotky, this.prvni, {super.key});
   final List<Soubor> fotky;
   final int prvni;
 

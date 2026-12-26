@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../data/sklad.dart';
 import '../data/zaznam.dart';
 import '../main.dart';
+import '../pocitac/ram.dart';
+import '../pocitac/rozlozeni.dart';
+import '../pocitac/seznamy.dart';
 import '../prvky/pozadi.dart';
 import '../prvky/prvky.dart';
 import '../prvky/vzhled.dart';
@@ -10,12 +13,22 @@ import 'blok.dart';
 import 'hledani.dart';
 import 'nastaveni.dart';
 import 'pridat.dart';
+import 'trasy.dart';
 
-Future<T?> otevri<T>(BuildContext context, Widget obrazovka) =>
-    Navigator.push<T>(context, MaterialPageRoute(builder: (_) => obrazovka));
+export 'trasy.dart' show otevri;
 
 class UvodObrazovka extends StatelessWidget {
   const UvodObrazovka({super.key});
+
+  @override
+  Widget build(BuildContext context) => NazevStranky(
+    null,
+    child: jePocitac(context) ? const RamPocitace(child: UvodPocitac()) : const _UvodTelefon(),
+  );
+}
+
+class _UvodTelefon extends StatelessWidget {
+  const _UvodTelefon();
 
   @override
   Widget build(BuildContext context) {
@@ -93,7 +106,7 @@ class UvodObrazovka extends StatelessWidget {
                 ),
               ),
               if (bloky.isEmpty)
-                const SliverToBoxAdapter(child: _Prazdno())
+                const SliverToBoxAdapter(child: ZatimPrazdno())
               else
                 SliverLayoutBuilder(
                   builder: (context, o) {
@@ -108,7 +121,7 @@ class UvodObrazovka extends StatelessWidget {
                           crossAxisSpacing: 12,
                         ),
                         itemCount: bloky.length,
-                        itemBuilder: (context, i) => _Dlazdice(bloky[i]),
+                        itemBuilder: (context, i) => DlazdiceBloku(bloky[i]),
                       ),
                     );
                   },
@@ -187,8 +200,8 @@ class _Synchronizace extends StatelessWidget {
   }
 }
 
-class _Dlazdice extends StatelessWidget {
-  const _Dlazdice(this.blok);
+class DlazdiceBloku extends StatelessWidget {
+  const DlazdiceBloku(this.blok, {super.key});
   final Blok blok;
 
   @override
@@ -229,8 +242,8 @@ class _Dlazdice extends StatelessWidget {
   }
 }
 
-class _Prazdno extends StatelessWidget {
-  const _Prazdno();
+class ZatimPrazdno extends StatelessWidget {
+  const ZatimPrazdno({super.key});
 
   @override
   Widget build(BuildContext context) => Obsah(

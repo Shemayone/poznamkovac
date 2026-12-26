@@ -1,12 +1,17 @@
 import 'dart:js_interop';
 import 'dart:typed_data';
 
+import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:sembast_web/sembast_web.dart';
 import 'package:web/web.dart' as web;
 
 import 'platforma.dart';
 
-Future<Platforma> otevriPlatformu() async => _Prohlizec(await databaseFactoryWeb.openDatabase('poznamkovac'));
+Future<Platforma> otevriPlatformu() async {
+  // Adresy bez #. Server na neznámé cestě vrací index.html.
+  usePathUrlStrategy();
+  return _Prohlizec(await databaseFactoryWeb.openDatabase('poznamkovac'));
+}
 
 class _Prohlizec implements Platforma {
   _Prohlizec(this.db);

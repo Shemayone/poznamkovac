@@ -1,26 +1,45 @@
+import 'dart:async';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/isbn.dart';
+import '../data/pocitac.dart';
 import '../data/server.dart';
 import '../data/sklad.dart';
 import '../data/zaznam.dart';
 import '../main.dart';
+import '../pocitac/okno.dart';
+import '../pocitac/rozlozeni.dart';
 import '../prvky/pozadi.dart';
 import '../prvky/prvky.dart';
 import '../prvky/vzhled.dart';
 import 'blok.dart';
 import 'sken.dart';
+import 'trasy.dart';
 
 enum Zalozka { zdroj, kniha, blok }
 
 class PridatObrazovka extends StatefulWidget {
-  const PridatObrazovka({super.key, this.zalozka = Zalozka.zdroj, this.blok, this.druh = DruhZdroje.soubor});
+  const PridatObrazovka({
+    super.key,
+    this.zalozka = Zalozka.zdroj,
+    this.blok,
+    this.typ,
+    this.druh = DruhZdroje.soubor,
+    this.soubory = const [],
+  });
   final Zalozka zalozka;
 
   /// Blok, ze kterého uživatel přišel. Zdroj se k němu předvyplní.
   final String? blok;
+
+  /// Předvybraný typ nového bloku.
+  final String? typ;
   final DruhZdroje druh;
+
+  /// Soubory přetažené do okna.
+  final List<VybranySoubor> soubory;
 
   @override
   State<PridatObrazovka> createState() => _PridatObrazovkaState();
@@ -29,8 +48,7 @@ class PridatObrazovka extends StatefulWidget {
 class _PridatObrazovkaState extends State<PridatObrazovka> {
   late var _zalozka = widget.zalozka;
 
-  void _naBlok(String id) =>
-      Navigator.pushReplacement<void, void>(context, MaterialPageRoute(builder: (_) => BlokObrazovka(id)));
+  void _naBlok(String id) => Navigator.pushReplacement<void, void>(context, trasa(context, BlokObrazovka(id)));
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -47,8 +65,8 @@ class _PridatObrazovkaState extends State<PridatObrazovka> {
                 Row(
                   children: [
                     KulateTlacitko(
-                      ikona: Icons.arrow_back,
-                      popisek: 'Zpět',
+                      ikona: jePocitac(context) ? Icons.close : Icons.arrow_back,
+                      popisek: jePocitac(context) ? 'Zavřít' : 'Zpět',
                       onTap: () => Navigator.maybePop(context),
                     ),
                     const SizedBox(width: 12),
@@ -67,6 +85,7 @@ class _PridatObrazovkaState extends State<PridatObrazovka> {
                       Zalozka.zdroj => ZdrojFormular(
                         blok: widget.blok,
                         druh: widget.druh,
+                        soubory: widget.soubory,
                         hotovo: (bloky) {
                           final puvodni = widget.blok;
                           if (puvodni != null && bloky.contains(puvodni)) {
@@ -77,7 +96,7 @@ class _PridatObrazovkaState extends State<PridatObrazovka> {
                         },
                       ),
                       Zalozka.kniha => KnihaFormular(hotovo: _naBlok),
-                      Zalozka.blok => BlokFormular(hotovo: _naBlok),
+                      Zalozka.blok => BlokFormular(vychoziTyp: widget.typ, hotovo: _naBlok),
                     },
                   ),
                 ),
@@ -157,9 +176,17 @@ class _Chyba extends StatelessWidget {
 // -------------------------------------------------------------------- zdroj
 
 class ZdrojFormular extends StatefulWidget {
-  const ZdrojFormular({super.key, this.blok, this.druh = DruhZdroje.soubor, this.zdroj, required this.hotovo});
+  const ZdrojFormular({
+    super.key,
+    this.blok,
+    this.druh = DruhZdroje.soubor,
+    this.soubory = const [],
+    this.zdroj,
+    required this.hotovo,
+  });
   final String? blok;
   final DruhZdroje druh;
+  final List<VybranySoubor> soubory;
 
   /// Existující zdroj, když se upravuje. Jeho druh a soubory se nemění.
   final Zdroj? zdroj;
@@ -169,19 +196,52 @@ class ZdrojFormular extends StatefulWidget {
   State<ZdrojFormular> createState() => _ZdrojFormularState();
 }
 
-class _ZdrojFormularState extends State<ZdrojFormular> {
+class _ZdrojFormularState extends State<ZdrojFormular> with Rozepsane {
   late var _druh = widget.zdroj?.druh ?? widget.druh;
   late final _nazev = TextEditingController(text: widget.zdroj?.nazev);
   late final _url = TextEditingController(text: widget.zdroj?.url);
   late final _text = TextEditingController(text: widget.zdroj?.text);
   late final _strana = TextEditingController(text: widget.zdroj?.strana);
   late final _bloky = widget.zdroj?.bloky.toList() ?? [?widget.blok];
-  var _soubory = <PlatformFile>[];
+  var _soubory = <VybranySoubor>[];
   String? _chyba;
   var _uklada = false;
+  late final String _puvodne;
+  StreamSubscription<List<VybranySoubor>>? _pretazene;
+
+  String _obsah() => [_nazev.text, _url.text, _text.text, _strana.text, ..._bloky].join('\n');
+
+  @override
+  bool rozepsano() => _soubory.isNotEmpty || _obsah() != _puvodne;
+
+  @override
+  void initState() {
+    super.initState();
+    _puvodne = _obsah();
+    if (widget.zdroj != null) return;
+    if (widget.soubory.isNotEmpty) _prevezmi(widget.soubory);
+    _pretazene = pretazene.listen((s) {
+      if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) setState(() => _prevezmi(s));
+    });
+  }
+
+  /// Soubory přetažené myší. Samé obrázky se uloží jako fotky.
+  void _prevezmi(List<VybranySoubor> soubory) {
+    final druh = soubory.every((s) => jeObrazek(s.nazev)) ? DruhZdroje.fotky : DruhZdroje.soubor;
+    _soubory = [if (druh == _druh) ..._soubory, ...soubory];
+    _druh = druh;
+    _chyba = null;
+    _doplnNazev();
+  }
+
+  void _doplnNazev() {
+    if (_druh != DruhZdroje.soubor || _nazev.text.trim().isNotEmpty) return;
+    _nazev.text = _soubory.first.nazev.replaceFirst(RegExp(r'\.[^.]+$'), '').replaceAll('_', ' ');
+  }
 
   @override
   void dispose() {
+    _pretazene?.cancel();
     for (final c in [_nazev, _url, _text, _strana]) {
       c.dispose();
     }
@@ -278,13 +338,15 @@ class _ZdrojFormularState extends State<ZdrojFormular> {
 
   Future<void> _vyber() async {
     final vybrane = await FilePicker.pickFiles(type: _druh == DruhZdroje.fotky ? FileType.image : FileType.any);
-    if (vybrane.isEmpty || !mounted) return;
+    final soubory = [
+      for (final f in vybrane)
+        (nazev: f.name, velikost: f.lengthSync() ?? await f.length() ?? 0, cti: f.readAsBytes),
+    ];
+    if (soubory.isEmpty || !mounted) return;
     setState(() {
-      _soubory = vybrane;
+      _soubory = soubory;
       _chyba = null;
-      if (_druh == DruhZdroje.soubor && _nazev.text.trim().isEmpty) {
-        _nazev.text = vybrane.first.name.replaceFirst(RegExp(r'\.[^.]+$'), '').replaceAll('_', ' ');
-      }
+      _doplnNazev();
     });
   }
 
@@ -331,10 +393,8 @@ class _ZdrojFormularState extends State<ZdrojFormular> {
     try {
       final nove = <NovySoubor>[];
       for (final f in _soubory) {
-        if ((f.lengthSync() ?? await f.length() ?? 0) > Sklad.maxSoubor) {
-          throw ChybaServeru('Soubor ${f.name} je větší než 100 MB.');
-        }
-        nove.add((nazev: f.name, data: await f.readAsBytes()));
+        if (f.velikost > Sklad.maxSoubor) throw ChybaServeru('Soubor ${f.nazev} je větší než 100 MB.');
+        nove.add((nazev: f.nazev, data: await f.cti()));
       }
       await sklad.ulozZdroj(
         id: widget.zdroj?.id,
@@ -408,7 +468,7 @@ class _VyberDruhu extends StatelessWidget {
 class _Nahrat extends StatelessWidget {
   const _Nahrat({required this.fotky, required this.vybrane, required this.onTap});
   final bool fotky;
-  final List<PlatformFile> vybrane;
+  final List<VybranySoubor> vybrane;
   final VoidCallback onTap;
 
   @override
@@ -426,7 +486,7 @@ class _Nahrat extends StatelessWidget {
               ? (fotky ? 'Vybrat fotky' : 'Vybrat soubor')
               : fotky
               ? 'Vybráno: ${pocetFotek(vybrane.length)}'
-              : vybrane.map((f) => f.name).join(', '),
+              : vybrane.map((f) => f.nazev).join(', '),
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 16),
         ),
@@ -448,9 +508,22 @@ class _Nahrat extends StatelessWidget {
 // --------------------------------------------------------------------- blok
 
 class BlokFormular extends StatefulWidget {
-  const BlokFormular({super.key, this.blok, this.typ, this.nazev = '', this.hodnoty = const {}, required this.hotovo});
+  const BlokFormular({
+    super.key,
+    this.blok,
+    this.typ,
+    this.vychoziTyp,
+    this.nazev = '',
+    this.hodnoty = const {},
+    required this.hotovo,
+  });
   final Blok? blok;
+
+  /// Pevný typ, který se ve formuláři nenabízí ke změně.
   final String? typ;
+
+  /// Typ, který je na začátku vybraný.
+  final String? vychoziTyp;
   final String nazev;
   final Map<String, String> hodnoty;
   final ValueChanged<String> hotovo;
@@ -459,13 +532,20 @@ class BlokFormular extends StatefulWidget {
   State<BlokFormular> createState() => _BlokFormularState();
 }
 
-class _BlokFormularState extends State<BlokFormular> {
-  late String? _typ = widget.blok?.typ ?? widget.typ;
+class _BlokFormularState extends State<BlokFormular> with Rozepsane {
+  late String? _typ = widget.blok?.typ ?? widget.typ ?? widget.vychoziTyp;
   late final _nazev = TextEditingController(text: widget.blok?.nazev ?? widget.nazev);
   late final _popis = TextEditingController(text: widget.blok?.popis);
   late final Map<String, String> _puvodni = widget.blok?.hodnoty ?? widget.hodnoty;
   final _pole = <String, TextEditingController>{};
   String? _chyba;
+
+  @override
+  bool rozepsano() =>
+      _nazev.text != (widget.blok?.nazev ?? widget.nazev) ||
+      _popis.text != (widget.blok?.popis ?? '') ||
+      _pole.entries.any((p) => p.value.text != (_puvodni[p.key] ?? '')) ||
+      (widget.blok != null && _typ != widget.blok!.typ);
 
   TextEditingController _ovladac(String id) =>
       _pole.putIfAbsent(id, () => TextEditingController(text: _puvodni[id]));

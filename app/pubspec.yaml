@@ -37,6 +37,8 @@ flutter:
   assets:
     - assets/fonty/Inter-OFL.txt
     - assets/fonty/Nunito-OFL.txt
+    - assets/licence/zxing-cpp.txt
+    - assets/licence/libzint.txt
   fonts:
     - family: Inter
       fonts:

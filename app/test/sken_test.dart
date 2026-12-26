@@ -183,6 +183,12 @@ void main() {
     expect(dotazy, isEmpty);
   });
 
+  testWidgets('licence přibalené čtečky kódů jsou v appce', (t) async {
+    for (final (p, text) in [('zxing-cpp', 'Apache License'), ('libzint', 'Robin Stuart')]) {
+      expect(await rootBundle.loadString('assets/licence/$p.txt'), contains(text));
+    }
+  });
+
   testWidgets('světlo a zavření', (t) async {
     fotak.svetlo = false;
     await otevriSken(t);

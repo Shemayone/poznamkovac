@@ -1,6 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/isbn.dart';
 import '../data/server.dart';
 import '../data/sklad.dart';
 import '../data/zaznam.dart';
@@ -9,6 +10,7 @@ import '../prvky/pozadi.dart';
 import '../prvky/prvky.dart';
 import '../prvky/vzhled.dart';
 import 'blok.dart';
+import 'sken.dart';
 
 enum Zalozka { zdroj, kniha, blok }
 
@@ -588,22 +590,37 @@ class _KnihaFormularState extends State<KnihaFormular> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const _Popisek('Název knihy nebo ISBN'),
-        TextField(
-          controller: _dotaz,
-          textInputAction: TextInputAction.search,
-          onSubmitted: (_) => _hledej(),
-          decoration: InputDecoration(
-            hintText: 'Třeba Kytice Erben',
-            suffixIcon: IconButton(
-              onPressed: _hleda ? null : _hledej,
-              tooltip: 'Hledat',
-              icon: const Icon(Icons.search, color: Barvy.zelena),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _dotaz,
+                textInputAction: TextInputAction.search,
+                onSubmitted: (_) => _hledej(),
+                decoration: InputDecoration(
+                  hintText: 'Třeba Kytice Erben',
+                  suffixIcon: IconButton(
+                    onPressed: _hleda ? null : _hledej,
+                    tooltip: 'Hledat',
+                    icon: const Icon(Icons.search, color: Barvy.zelena),
+                  ),
+                ),
+              ),
             ),
-          ),
+            const SizedBox(width: 10),
+            TlacitkoSkenu(precteno: _hleda ? null : _naskenovano),
+          ],
         ),
         const SizedBox(height: 14),
         if (_hleda) const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator())),
-        if (_chyba != null) _Chyba(_chyba!),
+        if (_chyba != null) ...[
+          _Chyba(_chyba!),
+          if (isbnZTextu(_dotaz.text) != null)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(4, 0, 4, 14),
+              child: Text('ISBN zůstalo vyplněné. Hledání můžeš zkusit později, nebo knihu vyplň ručně.', style: drobny),
+            ),
+        ],
         if (!_hleda && _nalezene != null) ...[
           if (_nalezene!.isEmpty && _nedostupne.isEmpty)
             const Padding(
@@ -650,7 +667,7 @@ class _KnihaFormularState extends State<KnihaFormular> {
             poleAutor: k?.autori.join(', ') ?? '',
             poleNakladatel: k?.nakladatel ?? '',
             poleRok: k?.rok ?? '',
-            poleIsbn: k?.isbn ?? '',
+            poleIsbn: k?.isbn ?? isbnZTextu(_dotaz.text) ?? '',
           },
           hotovo: widget.hotovo,
         ),
@@ -658,12 +675,21 @@ class _KnihaFormularState extends State<KnihaFormular> {
     );
   }
 
+  void _naskenovano(String isbn) {
+    if (!mounted) return;
+    _dotaz.text = isbn;
+    _hledej();
+  }
+
   Future<void> _hledej() async {
     final dotaz = _dotaz.text.trim();
     final server = SkladScope.cti(context).server;
     if (dotaz.isEmpty) return;
     if (server == null) {
-      setState(() => _chyba = 'V katalozích hledá server. Nastav ho v nastavení, nebo knihu vyplň ručně.');
+      setState(() {
+        _nalezene = null;
+        _chyba = 'V katalozích hledá server. Nastav ho v nastavení, nebo knihu vyplň ručně.';
+      });
       return;
     }
     setState(() {

@@ -346,8 +346,8 @@ impl Hledana {
         }
         let (hlavni, cely) = (slova(hlavni_nazev(&t.nazev)), slova(&t.nazev));
         if self.hlavni == hlavni || self.cely == cely {
-            // Bez autora v záznamu není jisté, že nejde třeba o sborník stejného jména.
-            Some(if autor || self.autor.is_empty() { 0 } else { 1 })
+            // Když autora zná jen jedna strana, může jít o jinou knihu stejného jména.
+            Some(if autor || self.autor.is_empty() && t.autori.is_empty() { 0 } else { 1 })
         } else if !autor {
             None
         } else if cely.starts_with(&self.hlavni) || !hlavni.is_empty() && self.cely.starts_with(&hlavni) {
@@ -521,6 +521,7 @@ mod tests {
         assert_eq!(najdi("Povídky", "Jan Neruda"), [("4".to_owned(), false)]);
         assert_eq!(najdi("Gilgameš", ""), [ano("7")]);
         assert_eq!(najdi("Gilgameš", "Kdokoli"), [("7".to_owned(), false)]);
+        assert_eq!(najdi("Kytice", ""), [("6".to_owned(), false)]);
         assert_eq!(najdi("Povídky", ""), []);
         assert_eq!(najdi("Babička", "Božena Němcová"), []);
         assert_eq!(najdi("", "Jan Neruda"), []);

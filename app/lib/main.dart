@@ -15,6 +15,10 @@ Future<void> main() async {
     for (final p in ['Inter', 'Nunito', 'Literata']) {
       yield LicenseEntryWithLineBreaks([p], await rootBundle.loadString('assets/fonty/$p-OFL.txt'));
     }
+    // Přibalené uvnitř flutter_zxing, který jejich licence sám neuvádí.
+    for (final p in ['zxing-cpp', 'libzint']) {
+      yield LicenseEntryWithLineBreaks([p], await rootBundle.loadString('assets/licence/$p.txt'));
+    }
   });
   runApp(Aplikace(sklad: await Sklad.otevri(await otevriPlatformu())));
 }

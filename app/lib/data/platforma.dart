@@ -18,6 +18,9 @@ abstract class Platforma {
   Future<Uint8List?> ctiSoubor(String otisk);
   Future<void> ulozSoubor(String otisk, Uint8List data);
 
+  /// Nechá soubor v zařízení i po zavření appky. V telefonu tam zůstává každý.
+  Future<void> podrzSoubor(String otisk, Uint8List data);
+
   /// Otevře soubor v jiné aplikaci. Vrátí text chyby, nebo null.
   Future<String?> otevriSoubor(String otisk, String nazev, Uint8List data);
 }

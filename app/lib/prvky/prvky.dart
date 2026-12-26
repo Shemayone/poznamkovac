@@ -96,6 +96,7 @@ class RadekZdroje extends StatelessWidget {
     DruhZdroje.soubor => velikost(z.soubory.fold(0, (s, f) => s + f.velikost)),
     DruhZdroje.fotky => pocetFotek(z.soubory.length),
     DruhZdroje.odkaz => Uri.tryParse(z.url)?.host ?? z.url,
+    DruhZdroje.poznamka when z.misto != null => 'e-kniha, ${z.misto!.kapitola}',
     DruhZdroje.poznamka => z.strana.isEmpty ? 'poznámka' : 'strana ${z.strana}',
   };
 

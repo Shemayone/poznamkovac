@@ -28,6 +28,8 @@ class ZkusebniPlatforma implements Platforma {
   @override
   Future<void> ulozSoubor(String otisk, Uint8List data) async => soubory[otisk] = data;
   @override
+  Future<void> podrzSoubor(String otisk, Uint8List data) => ulozSoubor(otisk, data);
+  @override
   Future<String?> otevriSoubor(String otisk, String nazev, Uint8List data) async {
     otevrene.add(nazev);
     return null;

@@ -12,7 +12,7 @@ import 'prvky/vzhled.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   LicenseRegistry.addLicense(() async* {
-    for (final p in ['Inter', 'Nunito']) {
+    for (final p in ['Inter', 'Nunito', 'Literata']) {
       yield LicenseEntryWithLineBreaks([p], await rootBundle.loadString('assets/fonty/$p-OFL.txt'));
     }
   });

@@ -284,8 +284,12 @@ class Sklad extends ChangeNotifier {
   }) async {
     id ??= noveId();
     final soubory = [...?zdroj(id)?.soubory, for (final n in nove) await _ulozSoubor(n)];
+    // Údaje, které tenhle formulář nezná (třeba původ e-knihy), při úpravě zůstávají.
+    final ostatni = {...?zdroj(id)?.zaznam.data}
+      ..removeWhere((k, _) => const {'soubory', 'url', 'text', 'strana'}.contains(k));
     await _zapis([
       _uprav('zdroj', id, {
+        ...ostatni,
         'druh': druh.name,
         'nazev': nazev.trim(),
         'bloky': bloky,
@@ -299,6 +303,30 @@ class Sklad extends ChangeNotifier {
       }),
     ]);
     return id;
+  }
+
+  /// Nechá server stáhnout e-knihu z knihovny a uloží ji ke knize i do zařízení.
+  Future<void> stahniEknihu(String blok, String ekniha) async {
+    final s = server;
+    if (s == null) throw const ChybaServeru('E-knihy stahuje server. Nastav ho v nastavení.');
+    final (:soubor, :puvod) = await s.stahniEknihu(ekniha);
+    await _zapis([
+      _uprav('zdroj', noveId(), {
+        'druh': DruhZdroje.soubor.name,
+        'nazev': soubor.nazev.replaceFirst(RegExp(r'\.epub$'), ''),
+        'bloky': [blok],
+        'soubory': [
+          {'otisk': soubor.otisk, 'nazev': soubor.nazev, 'velikost': soubor.velikost},
+        ],
+        'puvod': {'nazev': puvod.nazev, 'stranka': puvod.stranka, 'licence': puvod.licence},
+      }),
+    ]);
+    if (!_platforma.uchovavaSoubory) return;
+    try {
+      await ctiSoubor(soubor.otisk);
+    } on ChybaServeru {
+      throw const ChybaServeru('E-kniha je na serveru, do zařízení se stáhne při příští synchronizaci.');
+    }
   }
 
   Future<void> smazZdroj(String id) async {

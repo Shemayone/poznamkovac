@@ -326,11 +326,11 @@ fn kniha(zaznam: &[u8]) -> Option<Kniha> {
 }
 
 /// Odstraní oddělovače, kterými katalog končí každé podpole („Máj /“).
-fn ocisti(t: &str) -> String {
+pub(crate) fn ocisti(t: &str) -> String {
     t.trim_end_matches([' ', '/', ':', ';', ',', '=']).trim().to_owned()
 }
 
-fn jmeno_dopredu(t: &str) -> String {
+pub(crate) fn jmeno_dopredu(t: &str) -> String {
     let t = ocisti(t);
     match t.split_once(", ") {
         Some((prijmeni, jmeno)) => format!("{jmeno} {prijmeni}"),

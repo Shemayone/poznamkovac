@@ -1,0 +1,9 @@
+name: Průzkum
+on: { push: { branches: [nahled-eknihy], paths: ['pruzkum.sh'] } }
+permissions: { contents: read }
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash pruzkum.sh

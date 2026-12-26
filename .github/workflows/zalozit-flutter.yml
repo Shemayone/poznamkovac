@@ -1,0 +1,30 @@
+name: Založit Flutter
+on:
+  push:
+    branches: [zaklad]
+    paths: [.github/workflows/zalozit-flutter.yml]
+permissions:
+  contents: write
+jobs:
+  create:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: |
+          flutter --version
+          flutter create --platforms=android,ios,web --org cz.poznamkovac --project-name poznamkovac app
+          cd app
+          flutter pub add sembast sembast_web path_provider path http crypto uuid file_picker open_filex web
+          flutter pub add dev:sembast 2>/dev/null || true
+          cat pubspec.yaml
+          rm -rf test .idea *.iml
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q .github/workflows/zalozit-flutter.yml --cached || true
+          git reset -q
+          git add app
+          git commit -m "Kostra Flutter projektu (flutter create)"
+          git push

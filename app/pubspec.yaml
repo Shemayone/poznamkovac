@@ -1,0 +1,70 @@
+name: poznamkovac
+description: "Poznámkovač: bloky, zdroje a knihy k výuce literatury a slohu."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
+  material_ui: ^1.1.0
+
+  sembast: ^3.10.3+1
+  sembast_web: ^2.4.7
+  path_provider: ^2.1.7
+  path: ^1.9.1
+  http: ^1.7.0
+  crypto: ^3.0.8
+  html: ^0.15.7
+  xml: ^7.4.0
+  uuid: ^4.7.0
+  file_picker: ^13.6.3
+  open_filex: ^5.0.0
+  web: ^1.1.2
+  url_launcher: ^6.3.0
+  flutter_zxing: ^4.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^6.0.0
+
+flutter:
+
+  uses-material-design: true
+  assets:
+    - assets/fonty/Inter-OFL.txt
+    - assets/fonty/Nunito-OFL.txt
+    - assets/fonty/Literata-OFL.txt
+    - assets/licence/zxing-cpp.txt
+    - assets/licence/libzint.txt
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonty/Inter_400Regular.ttf
+        - asset: assets/fonty/Inter_600SemiBold.ttf
+          weight: 600
+        - asset: assets/fonty/Inter_700Bold.ttf
+          weight: 700
+    - family: Nunito
+      fonts:
+        - asset: assets/fonty/Nunito_800ExtraBold.ttf
+          weight: 800
+        - asset: assets/fonty/Nunito_900Black.ttf
+          weight: 900
+    - family: Literata
+      fonts:
+        - asset: assets/fonty/Literata_400Regular.ttf
+        - asset: assets/fonty/Literata_400Regular_Italic.ttf
+          style: italic
+        - asset: assets/fonty/Literata_700Bold.ttf
+          weight: 700
+        - asset: assets/fonty/Literata_700Bold_Italic.ttf
+          weight: 700
+          style: italic

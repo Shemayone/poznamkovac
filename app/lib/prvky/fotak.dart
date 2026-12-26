@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_zxing/scanner.dart' as zxing;
 import 'package:material_ui/material_ui.dart';
 
@@ -40,7 +42,8 @@ class ZxingFotak extends ChangeNotifier implements Fotak {
     },
     // Vedle ISBN bývá i nálepka knihovny nebo obchodu.
     maxBarcodes: 4,
-    scanWindow: const zxing.ScanWindow.centered(width: 0.86, aspectRatio: 1.5),
+    // Čte se celý viditelný obraz, rámeček jen radí, kam mířit. Kód, který přečnívá, se tak přečte taky.
+    scanWindow: const zxing.ScanWindow.full(),
   );
 
   @override
@@ -70,7 +73,7 @@ class ZxingFotak extends ChangeNotifier implements Fotak {
   Widget obraz() => zxing.BarcodeScanner(
     controller: _fotak,
     theme: const zxing.ScannerTheme(blur: false, scrimBlur: false),
-    overlayBuilder: (_, rozlozeni) => CustomPaint(painter: _Ramecek(rozlozeni.scanWindow)),
+    overlayBuilder: (_, _) => const CustomPaint(painter: _Ramecek()),
     placeholderBuilder: (_) => const SizedBox.expand(),
     errorBuilder: (_, _) => const SizedBox.expand(),
   );
@@ -92,11 +95,12 @@ class ZxingFotak extends ChangeNotifier implements Fotak {
 
 /// Ztmaví okolí a rohy vyznačí, kam kód patří.
 class _Ramecek extends CustomPainter {
-  const _Ramecek(this.okno);
-  final Rect okno;
+  const _Ramecek();
 
   @override
   void paint(Canvas canvas, Size size) {
+    final sirka = min(size.width * 0.86, size.height * 1.2);
+    final okno = Rect.fromCenter(center: size.center(Offset.zero), width: sirka, height: sirka / 1.5);
     final ram = RRect.fromRectAndRadius(okno, const Radius.circular(24));
     canvas.drawPath(
       Path()
@@ -122,5 +126,5 @@ class _Ramecek extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Ramecek old) => old.okno != okno;
+  bool shouldRepaint(_Ramecek old) => false;
 }

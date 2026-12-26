@@ -7,6 +7,7 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:poznamkovac/data/sklad.dart';
 import 'package:poznamkovac/main.dart';
+import 'package:flutter/rendering.dart';
 import 'package:poznamkovac/obrazovky/sken.dart';
 import 'package:poznamkovac/prvky/fotak.dart';
 
@@ -55,6 +56,16 @@ class ZkusebniFotak extends ChangeNotifier implements Fotak {
     vypnuty = true;
     _kody.close();
     super.dispose();
+  }
+}
+
+void krok(WidgetTester t, String kde) {
+  final e = t.takeException();
+  if (e == null) return;
+  debugPrint('KROK $kde: $e');
+  for (final el in find.byType(Row, skipOffstage: false).evaluate()) {
+    final r = el.renderObject! as RenderFlex;
+    if (r.toStringShort().contains('OVERFLOW')) debugPrint('ROW ${r.size} ${el.debugGetCreatorChain(12)}');
   }
 }
 
@@ -111,10 +122,10 @@ void main() {
     }))!;
     addTearDown(sklad.dispose);
     await t.pumpWidget(Aplikace(sklad: sklad));
-    await ustal(t);
-    await klepni(t, find.text('Přidat'));
-    await klepni(t, find.text('Knihu'));
-    await klepni(t, find.byTooltip('Naskenovat čárový kód'));
+    await ustal(t);krok(t,'uvod');
+    await klepni(t, find.text('Přidat'));krok(t,'pridat');
+    await klepni(t, find.text('Knihu'));krok(t,'kniha');
+    await klepni(t, find.byTooltip('Naskenovat čárový kód'));krok(t,'sken');
     expect(find.text('Čárový kód'), findsOneWidget);
   }
 
@@ -185,7 +196,7 @@ void main() {
       await otevriSken(t, pismo: 2, velikost: velikost);
       fotak.ukaz([zbozi]);
       await t.pump();
-      final e = t.takeException(); if (e is FlutterError) debugPrint(e.toStringDeep());
+      expect(t.takeException(), isNull);
       for (final c in ChybaFotaku.values) {
         fotak.zmenChybu(c);
         await t.pump();

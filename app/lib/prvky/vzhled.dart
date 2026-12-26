@@ -50,6 +50,9 @@ ThemeData motiv() {
   return ThemeData(
     colorScheme: barvy,
     fontFamily: 'Inter',
+    // Na počítači by se tlačítka jinak zmenšila pod 44 px.
+    visualDensity: VisualDensity.standard,
+    materialTapTargetSize: MaterialTapTargetSize.padded,
     scaffoldBackgroundColor: Colors.white,
     inputDecorationTheme: InputDecorationThemeData(
       filled: true,
@@ -93,7 +96,7 @@ ThemeData motiv() {
 
 void hlaska(BuildContext context, String text) => ScaffoldMessenger.of(context)
   ..hideCurrentSnackBar()
-  ..showSnackBar(SnackBar(content: Text(text)));
+  ..showSnackBar(SnackBar(content: Text(text), width: MediaQuery.widthOf(context) >= 900 ? 480 : null));
 
 /// Zeptá se před mazáním. Vrátí true, jen když to uživatel potvrdí.
 Future<bool> potvrdSmazani(BuildContext context, String nadpis, String text) async =>

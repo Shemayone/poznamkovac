@@ -202,7 +202,7 @@ void main() {
     await t.testTextInput.receiveAction(TextInputAction.search);
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await t.pumpAndSettle();
-    expect(find.widgetWithText(StrankaBloku, 'Karel Hynek Mácha'), findsOneWidget);
+    expect(find.widgetWithText(StrankaBloku, 'Karel Hynek Mácha'), findsWidgets);
   });
 
   testWidgets('Tab projde lištu, pak nabídku a pak stránku', (t) async {

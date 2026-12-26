@@ -186,6 +186,14 @@ class _Hlavicka extends StatelessWidget {
     final typ = sklad.typ(blok.typ);
     final cesta = cestaKBloku(sklad, blok.id);
     final hodnoty = blok.hodnoty;
+    final pole = [
+      for (final p in typ?.pole ?? const <Pole>[])
+        if (hodnoty[p.id] case final h?)
+          _Policko(
+            p.nazev,
+            child: SelectableText(h, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, height: 1.3)),
+          ),
+    ];
     return Karta(
       okraj: const EdgeInsets.fromLTRB(28, 12, 28, 24),
       child: Column(
@@ -239,13 +247,8 @@ class _Hlavicka extends StatelessWidget {
               child: SelectableText(blok.popis, style: const TextStyle(fontSize: 15, height: 1.5, color: Color(0xFF3B2A52))),
             ),
           const SizedBox(height: 16),
+          if (pole.isNotEmpty) ...[_Mrizka(pole), const SizedBox(height: _Mrizka._mezera)],
           _Mrizka([
-            for (final p in typ?.pole ?? const <Pole>[])
-              if (hodnoty[p.id] case final h?)
-                _Policko(
-                  p.nazev,
-                  child: SelectableText(h, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, height: 1.3)),
-                ),
             _Vazby(
               'Nadbloky',
               ikona: Icons.arrow_upward,

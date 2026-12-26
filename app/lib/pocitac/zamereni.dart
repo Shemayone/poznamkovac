@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../prvky/vzhled.dart';
 
 /// Kolem prvku zaměřeného klávesnicí nakreslí rámeček. Při ovládání myší nebo prstem se neukazuje.
+/// Taky pouští klávesu Escape z textových polí, která si ji jinak nechávají pro sebe.
 class Zamereni extends StatefulWidget {
   const Zamereni({super.key, required this.child});
   final Widget child;
@@ -43,7 +46,20 @@ class _ZamereniState extends State<Zamereni> {
 
   bool _klavesa(KeyEvent e) {
     if (e is KeyDownEvent && _posun.contains(e.logicalKey)) _klavesnice = true;
+    if (e is KeyDownEvent && e.logicalKey == LogicalKeyboardKey.escape) _escape();
     return false;
+  }
+
+  void _escape() {
+    final c = FocusManager.instance.primaryFocus?.context;
+    final pole = c?.findAncestorStateOfType<EditableTextState>();
+    // Rozepsané písmeno s háčkem ruší Escape sám.
+    if (c == null || pole == null || pole.textEditingValue.composing.isValid) return;
+    final trasa = ModalRoute.of(c);
+    // Až po zpracování klávesy: když okno mezitím zavřel někdo jiný, podruhé už se nezavírá.
+    Timer.run(() {
+      if (trasa != null && trasa.isCurrent && trasa.barrierDismissible) trasa.navigator?.maybePop();
+    });
   }
 
   void _ukazatel(PointerEvent e) {

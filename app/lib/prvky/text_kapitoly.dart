@@ -97,6 +97,7 @@ class TextKapitolyState extends State<TextKapitoly> {
 
   final _posuv = ScrollController();
   final _okno = GlobalKey();
+  final _konec = GlobalKey();
   final _oblast = GlobalKey<SelectionAreaState>();
   final _klice = <int, GlobalKey>{};
   final _vybery = <int, Rozsah>{};
@@ -115,9 +116,9 @@ class TextKapitolyState extends State<TextKapitoly> {
   }
 
   @override
-  void didUpdateWidget(TextKapitoly stary) {
-    super.didUpdateWidget(stary);
-    if (stary.pismo == widget.pismo) return;
+  void didUpdateWidget(TextKapitoly oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.pismo == widget.pismo) return;
     final misto = _videt.od;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) skoc(misto);
@@ -210,7 +211,12 @@ class TextKapitolyState extends State<TextKapitoly> {
     }
     if (od == null || konec == null) return;
     _videt = (od: od, konec: max(konec, od + 1));
-    widget.onPosun(_videt, _posuv.position.pixels >= _posuv.position.maxScrollExtent - 2);
+    final zaTextem = _konec.currentContext?.findRenderObject();
+    final naKonci =
+        zaTextem is RenderBox &&
+        zaTextem.hasSize &&
+        zaTextem.localToGlobal(Offset.zero, ancestor: okno).dy < okno.size.height;
+    widget.onPosun(_videt, naKonci);
   }
 
   void _zmenaVyberu(int odstavec, Rozsah? r) {
@@ -281,6 +287,7 @@ class TextKapitolyState extends State<TextKapitoly> {
                 itemCount: pocet - _stred + 1,
                 itemBuilder: (context, i) => i == pocet - _stred
                     ? Padding(
+                        key: _konec,
                         padding: const EdgeInsets.symmetric(vertical: 28),
                         child: SelectionContainer.disabled(child: widget.dole ?? const SizedBox.shrink()),
                       )

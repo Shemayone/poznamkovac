@@ -50,10 +50,12 @@ class _Prohlizec implements Platforma {
       });
 
   @override
-  Future<void> podrzSoubor(String otisk, Uint8List data) => _uloziste((u) async {
-    if (await u.match(_klic(otisk)).toDart == null) await u.put(_klic(otisk), web.Response(data.toJS)).toDart;
-    return null;
-  });
+  Future<void> podrzSoubor(String otisk, Uint8List data) async {
+    await _uloziste<bool>((u) async {
+      if (await u.match(_klic(otisk)).toDart == null) await u.put(_klic(otisk), web.Response(data.toJS)).toDart;
+      return true;
+    });
+  }
 
   @override
   Future<void> ulozSoubor(String otisk, Uint8List data) async => _pamet[otisk] = data;

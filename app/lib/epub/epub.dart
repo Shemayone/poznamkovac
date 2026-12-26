@@ -71,8 +71,8 @@ class Epub {
       idObsahu = e.getAttribute('toc');
       for (final (j, odkaz) in e.childElements.indexed) {
         final s = soubory[odkaz.getAttribute('idref')];
-        if (s == null || !(s.typ.contains('html') || s.typ.contains('dtbook')) || archiv.velikost(s.cesta) == 0)
-          continue;
+        if (s == null || archiv.velikost(s.cesta) == 0) continue;
+        if (!s.typ.contains('html') && !s.typ.contains('dtbook')) continue;
         casti.add((cesta: s.cesta, velikost: archiv.velikost(s.cesta), kroky: [(i + 1) * 2, (j + 1) * 2]));
       }
     }

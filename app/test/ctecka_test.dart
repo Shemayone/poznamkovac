@@ -113,6 +113,7 @@ void main() {
       await klepni(t, find.byTooltip('Větší písmo'));
     }
     expect(prvni(), closeTo(pred, 1));
+    await klepni(t, find.byTooltip('Zpět na knihu'));
   });
 
   testWidgets('kapitoly, obsah, záložka a odkaz s návratem', (t) async {
@@ -135,6 +136,9 @@ void main() {
     await klepni(t, find.text('Záložky'));
     await klepni(t, find.byTooltip('Smazat záložku'));
     expect(sklad.zalozky(otisk(sklad, id)), isEmpty);
+    await t.tapAt(const Offset(180, 20));
+    await dobehni(t);
+    await klepni(t, find.byTooltip('Zpět na knihu'));
   });
 
   testWidgets('poznámka k označenému textu', (t) async {
@@ -260,7 +264,8 @@ void main() {
       await b.ulozZdroj(id: p, druh: DruhZdroje.poznamka, nazev: 'Vlastní název', text: 'Kdy přesně?', bloky: [id]);
       expect(b.zdroj(p)!.misto!.cfi, m.cfi);
       await b.ulozPoznamkuKMistu(id: p, misto: m, text: 'Kdy?', bloky: const []);
-      expect((b.zdroj(p)!.nazev, b.zdroj(p)!.bloky), ('Vlastní název', [id]));
+      expect(b.zdroj(p)!.nazev, 'Vlastní název');
+      expect(b.zdroj(p)!.bloky, [id]);
     });
   });
 }

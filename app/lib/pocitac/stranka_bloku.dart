@@ -2,11 +2,14 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../data/cteni.dart';
 import '../data/hledani.dart';
 import '../data/pocitac.dart';
 import '../data/sklad.dart';
 import '../data/zaznam.dart';
 import '../main.dart';
+import '../obrazovky/eknihy.dart';
+import '../prvky/ekniha.dart';
 import '../prvky/prvky.dart';
 import '../prvky/vzhled.dart';
 import 'nahled.dart';
@@ -147,6 +150,9 @@ class _StrankaBlokuState extends State<StrankaBloku> {
 
   static int _porovnej(_Radek a, _Radek b, Sloupec podle) {
     int text(String x, String y) => bezDiakritiky(x).compareTo(bezDiakritiky(y));
+    if (podle == Sloupec.druh && a.zdroj.misto != null && b.zdroj.misto != null) {
+      return Cteni.podleMista(a.zdroj, b.zdroj);
+    }
     final v = switch (podle) {
       Sloupec.nazev => 0,
       Sloupec.druh => switch (a.zdroj.druh.index - b.zdroj.druh.index) {
@@ -172,6 +178,7 @@ String _popisDruhu(Zdroj z) => switch (z.druh) {
   DruhZdroje.soubor => 'soubor',
   DruhZdroje.fotky => pocetFotek(z.soubory.length),
   DruhZdroje.odkaz => 'odkaz',
+  DruhZdroje.poznamka when z.misto != null => 'v e-knize',
   DruhZdroje.poznamka => z.strana.isEmpty ? 'poznámka' : 'strana ${z.strana}',
 };
 
@@ -247,6 +254,11 @@ class _Hlavicka extends StatelessWidget {
               child: SelectableText(blok.popis, style: const TextStyle(fontSize: 15, height: 1.5, color: Color(0xFF3B2A52))),
             ),
           const SizedBox(height: 16),
+          if (blok.jeKniha)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 420), child: CteniKnihy(blok)),
+            ),
           if (pole.isNotEmpty) ...[_Mrizka(pole), const SizedBox(height: _Mrizka._mezera)],
           _Mrizka([
             _Vazby(
@@ -266,6 +278,14 @@ class _Hlavicka extends StatelessWidget {
               onPridat: w.onPodblok,
             ),
           ]),
+          if (blok.jeKniha)
+            Padding(
+              padding: const EdgeInsets.only(top: 16),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 560), child: EknihaUKnihy(blok)),
+              ),
+            ),
         ],
       ),
     );

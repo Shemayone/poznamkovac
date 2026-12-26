@@ -7,8 +7,10 @@ import '../pocitac/ram.dart';
 import '../pocitac/rozlozeni.dart';
 import '../pocitac/stranka_bloku.dart';
 import '../prvky/pozadi.dart';
+import '../prvky/ekniha.dart';
 import '../prvky/prvky.dart';
 import '../prvky/vzhled.dart';
+import 'eknihy.dart';
 import 'pridat.dart';
 import 'trasy.dart';
 import 'zdroj.dart';
@@ -155,28 +157,40 @@ class _BlokObrazovkaState extends State<BlokObrazovka> {
     final hodnoty = blok.hodnoty;
     final pole = [for (final p in typ?.pole ?? const <Pole>[]) if (hodnoty[p.id] case final h?) (p.nazev, h)];
     final vlastni = sklad.zdrojeBloku(blok.id);
-    if (blok.jeKniha) vlastni.sort((a, b) => stranaZdroje(a).compareTo(stranaZdroje(b)));
+    final poznamky = [
+      if (blok.jeKniha)
+        for (final z in vlastni)
+          if (z.druh == DruhZdroje.poznamka) z,
+    ];
+    if (blok.jeKniha) vlastni.removeWhere((z) => z.druh == DruhZdroje.poznamka);
     final zPod = sklad.zdrojeZPodbloku(blok.id);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 22, 16, 120),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (blok.jeKniha) CteniKnihy(blok),
           if (blok.popis.isNotEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
               child: SelectableText(blok.popis, style: const TextStyle(fontSize: 15, height: 1.5)),
             ),
           if (pole.isNotEmpty) ...[_Pole(pole), const SizedBox(height: 22)],
+          if (blok.jeKniha) EknihaUKnihy(blok),
           const _Titulek('Nadbloky', ikona: Icons.arrow_upward),
           _cipy(sklad.nadbloky(blok.id), 'Nadblok', () => _pridejNadblok(blok)),
           const _Titulek('Podbloky', ikona: Icons.arrow_downward),
           _cipy(sklad.podbloky(blok.id), 'Podblok', () => _pridejPodblok(blok)),
-          _Titulek(blok.jeKniha ? 'Poznámky a zdroje' : 'Soubory a zdroje', pocet: vlastni.length),
+          if (blok.jeKniha) ...[
+            _Titulek('Poznámky ke stránkám', pocet: poznamky.length),
+            PoznamkyKnihy(poznamky),
+            const SizedBox(height: 14),
+          ],
+          _Titulek('Soubory a zdroje', pocet: vlastni.length),
           if (vlastni.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-              child: Text('Zatím nic. Přidej první tlačítkem dole.', style: drobny),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+              child: Text(blok.jeKniha ? 'Zatím nic.' : 'Zatím nic. Přidej první tlačítkem dole.', style: drobny),
             ),
           for (final z in vlastni)
             Padding(

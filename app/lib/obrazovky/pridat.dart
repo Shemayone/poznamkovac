@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/isbn.dart';
 import '../data/pocitac.dart';
 import '../data/server.dart';
 import '../data/sklad.dart';
@@ -14,6 +15,8 @@ import '../prvky/pozadi.dart';
 import '../prvky/prvky.dart';
 import '../prvky/vzhled.dart';
 import 'blok.dart';
+import 'eknihy.dart';
+import 'sken.dart';
 import 'trasy.dart';
 
 enum Zalozka { zdroj, kniha, blok }
@@ -290,7 +293,7 @@ class _ZdrojFormularState extends State<ZdrojFormular> with Rozepsane {
             textCapitalization: TextCapitalization.sentences,
           ),
           const SizedBox(height: 18),
-          if (uKnihy) ...[
+          if (uKnihy && widget.zdroj?.misto == null) ...[
             const _Popisek('Strana'),
             TextField(
               controller: _strana,
@@ -652,6 +655,8 @@ class _KnihaFormularState extends State<KnihaFormular> {
   List<String> _nedostupne = const [];
   NalezenaKniha? _vybrana;
   var _rucne = false;
+  var _iEknihu = true;
+  var _stahuje = false;
   var _hleda = false;
   String? _chyba;
 
@@ -668,22 +673,37 @@ class _KnihaFormularState extends State<KnihaFormular> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const _Popisek('Název knihy nebo ISBN'),
-        TextField(
-          controller: _dotaz,
-          textInputAction: TextInputAction.search,
-          onSubmitted: (_) => _hledej(),
-          decoration: InputDecoration(
-            hintText: 'Třeba Kytice Erben',
-            suffixIcon: IconButton(
-              onPressed: _hleda ? null : _hledej,
-              tooltip: 'Hledat',
-              icon: const Icon(Icons.search, color: Barvy.zelena),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _dotaz,
+                textInputAction: TextInputAction.search,
+                onSubmitted: (_) => _hledej(),
+                decoration: InputDecoration(
+                  hintText: 'Třeba Kytice Erben',
+                  suffixIcon: IconButton(
+                    onPressed: _hleda ? null : _hledej,
+                    tooltip: 'Hledat',
+                    icon: const Icon(Icons.search, color: Barvy.zelena),
+                  ),
+                ),
+              ),
             ),
-          ),
+            const SizedBox(width: 10),
+            TlacitkoSkenu(precteno: _hleda ? null : _naskenovano),
+          ],
         ),
         const SizedBox(height: 14),
         if (_hleda) const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator())),
-        if (_chyba != null) _Chyba(_chyba!),
+        if (_chyba != null) ...[
+          _Chyba(_chyba!),
+          if (isbnZTextu(_dotaz.text) != null)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(4, 0, 4, 14),
+              child: Text('ISBN zůstalo vyplněné. Hledání můžeš zkusit později, nebo knihu vyplň ručně.', style: drobny),
+            ),
+        ],
         if (!_hleda && _nalezene != null) ...[
           if (_nalezene!.isEmpty && _nedostupne.isEmpty)
             const Padding(
@@ -708,6 +728,13 @@ class _KnihaFormularState extends State<KnihaFormular> {
 
   Widget _udaje() {
     final k = _vybrana;
+    final e = k?.ekniha;
+    if (_stahuje) {
+      return Semantics(
+        liveRegion: true,
+        child: const Padding(padding: EdgeInsets.all(24), child: Text('Kniha je uložená. Stahuji k ní EPUB…')),
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -723,6 +750,22 @@ class _KnihaFormularState extends State<KnihaFormular> {
           ),
         ),
         const SizedBox(height: 8),
+        if (e != null && e.keStazeni)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 18),
+            child: Material(
+              color: Barvy.svetleZelena,
+              borderRadius: BorderRadius.circular(18),
+              clipBehavior: Clip.antiAlias,
+              child: CheckboxListTile(
+                value: _iEknihu,
+                onChanged: (v) => setState(() => _iEknihu = v ?? false),
+                title: const Text('Stáhnout i EPUB zdarma', style: TextStyle(fontWeight: FontWeight.w700)),
+                subtitle: Text('${e.nazev}, ${e.zdroj}', style: drobny),
+                controlAffinity: ListTileControlAffinity.leading,
+              ),
+            ),
+          ),
         BlokFormular(
           typ: typKniha,
           nazev: k?.nazev ?? '',
@@ -730,12 +773,32 @@ class _KnihaFormularState extends State<KnihaFormular> {
             poleAutor: k?.autori.join(', ') ?? '',
             poleNakladatel: k?.nakladatel ?? '',
             poleRok: k?.rok ?? '',
-            poleIsbn: k?.isbn ?? '',
+            poleIsbn: k?.isbn ?? isbnZTextu(_dotaz.text) ?? '',
           },
-          hotovo: widget.hotovo,
+          hotovo: (id) => e != null && e.keStazeni && _iEknihu ? _stahniEknihu(id, e) : widget.hotovo(id),
         ),
       ],
     );
+  }
+
+  /// Kniha už je uložená, takže nepovedené stažení nic nepokazí. Zkusit znovu jde na její stránce.
+  Future<void> _stahniEknihu(String id, Ekniha e) async {
+    setState(() => _stahuje = true);
+    var zprava = 'E-kniha je stažená.';
+    try {
+      await SkladScope.cti(context).stahniEknihu(id, e.id);
+    } on ChybaServeru catch (x) {
+      zprava = x.text;
+    }
+    if (!mounted) return;
+    hlaska(context, zprava);
+    widget.hotovo(id);
+  }
+
+  void _naskenovano(String isbn) {
+    if (!mounted) return;
+    _dotaz.text = isbn;
+    _hledej();
   }
 
   Future<void> _hledej() async {
@@ -743,7 +806,10 @@ class _KnihaFormularState extends State<KnihaFormular> {
     final server = SkladScope.cti(context).server;
     if (dotaz.isEmpty) return;
     if (server == null) {
-      setState(() => _chyba = 'V katalozích hledá server. Nastav ho v nastavení, nebo knihu vyplň ručně.');
+      setState(() {
+        _nalezene = null;
+        _chyba = 'V katalozích hledá server. Nastav ho v nastavení, nebo knihu vyplň ručně.';
+      });
       return;
     }
     setState(() {
@@ -791,6 +857,7 @@ class _Nalezena extends StatelessWidget {
                 Text(kniha.nazev, style: nadpis.copyWith(color: Barvy.text)),
                 if (kniha.autori.isNotEmpty) Text(kniha.autori.join(', ')),
                 Text([...vydani.where((v) => v.isNotEmpty), kniha.zdroj].join(' · '), style: drobny),
+                if (kniha.ekniha case final e?) StitekEknihy(e),
               ],
             ),
           ),

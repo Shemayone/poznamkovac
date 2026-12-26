@@ -6,6 +6,8 @@
 	<array>
 		<string>cs</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Foťákem se čte čárový kód knihy. Snímky se nikam neukládají ani neposílají.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Fotky, které vybereš, se uloží ke zdrojům nebo na pozadí.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>

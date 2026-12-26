@@ -1,12 +1,21 @@
 UA='Poznamkovac/0.1 (+https://github.com/Shemayone/poznamkovac)'
-g(){ echo; echo "=== $*"; curl -sSL -m 30 -A "$UA" -D - "$@" | head -c ${N:-3000}; sleep 2; }
-N=6000 g https://www.mlp.cz/robots.txt
-N=3000 g https://search.mlp.cz/robots.txt
-g https://web2.mlp.cz/robots.txt
-N=6000 g https://cs.wikisource.org/robots.txt | grep -v '^#' | tail -c 2500
-g https://ws-export.wmcloud.org/robots.txt
-g https://www.gutenberg.org/robots.txt
-g https://gutendex.com/robots.txt
-echo; echo === DNS/porty
-for h in www.mlp.cz search.mlp.cz web2.mlp.cz katalog.mlp.cz z3950.mlp.cz koha.mlp.cz; do getent hosts $h; for p in 210 9991 7090 9999 443; do timeout 4 bash -c "</dev/tcp/$h/$p" 2>/dev/null && echo "$h:$p otevřeno"; done; done
-# 1
+t(){ echo; echo "=== $*"; curl -sSL -m 40 -A "$UA" -w '\n[%{http_code} %{url_effective} %{content_type}]\n' "$@" > /tmp/o; python3 - <<'P'
+import re,html
+s=open('/tmp/o',encoding='utf8',errors='replace').read()
+s=re.sub(r'(?s)<(script|style|svg|nav|header|footer).*?</\1>','',s)
+s=re.sub(r'<a [^>]*href="([^"]*)"[^>]*>',r' [\1] ',s)
+s=html.unescape(re.sub(r'<[^>]+>','\n',s)); s=re.sub(r'\s*\n\s*','\n',s)
+print(s[:9000])
+P
+sleep 2; }
+t https://www.mlp.cz/cz/o-knihovne/sluzby/e-zdroje/e-knihy/
+t "https://www.mlp.cz/sitemap.xml"
+t https://web2.mlp.cz/
+t "https://web2.mlp.cz/koweb/00/04/34/55/17/kritika_slov.html"
+echo; echo "=== README ws-export"; curl -sSL https://raw.githubusercontent.com/wikimedia/ws-export/HEAD/README.md | head -c 5000
+echo; echo "=== WS_Export doc"; curl -sSL -A "$UA" 'https://wikisource.org/w/api.php?action=parse&page=Wikisource:WS_Export&prop=wikitext&format=json&formatversion=2' | head -c 9000
+echo; echo "=== gutenberg"; t https://www.gutenberg.org/policy/robot_access.html
+t https://www.gutenberg.org/policy/terms_of_use.html
+t https://www.gutenberg.org/ebooks/offline_catalogs.html
+echo; curl -sSL -m 60 -A "$UA" 'https://www.gutenberg.org/robot/harvest?filetypes[]=epub.noimages&langs[]=cs' | head -c 3000
+true

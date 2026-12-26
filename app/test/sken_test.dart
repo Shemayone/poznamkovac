@@ -1,13 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:poznamkovac/data/sklad.dart';
 import 'package:poznamkovac/main.dart';
-import 'package:flutter/rendering.dart';
 import 'package:poznamkovac/obrazovky/sken.dart';
 import 'package:poznamkovac/prvky/fotak.dart';
 
@@ -59,20 +59,24 @@ class ZkusebniFotak extends ChangeNotifier implements Fotak {
   }
 }
 
-void krok(WidgetTester t, String kde) {
-  final e = t.takeException();
-  if (e == null) return;
-  debugPrint('KROK $kde: $e');
-  for (final el in find.byType(Row, skipOffstage: false).evaluate()) {
-    final r = el.renderObject! as RenderFlex;
-    if (r.toStringShort().contains('OVERFLOW')) debugPrint('ROW ${r.size} ${el.debugGetCreatorChain(12)}');
-  }
-}
-
 void main() {
   late ZkusebniFotak fotak;
   late List<String> dotazy;
   late bool dostupny;
+
+  // Bez skutečných písem má každé písmeno plnou šířku a obrazovky by se nevešly.
+  setUpAll(() async {
+    for (final (rodina, soubory) in [
+      ('Inter', ['Inter_400Regular', 'Inter_600SemiBold', 'Inter_700Bold']),
+      ('Nunito', ['Nunito_800ExtraBold', 'Nunito_900Black']),
+    ]) {
+      final l = FontLoader(rodina);
+      for (final s in soubory) {
+        l.addFont(rootBundle.load('assets/fonty/$s.ttf'));
+      }
+      await l.load();
+    }
+  });
 
   setUp(() {
     fotak = ZkusebniFotak();
@@ -122,10 +126,10 @@ void main() {
     }))!;
     addTearDown(sklad.dispose);
     await t.pumpWidget(Aplikace(sklad: sklad));
-    await ustal(t);krok(t,'uvod');
-    await klepni(t, find.text('Přidat'));krok(t,'pridat');
-    await klepni(t, find.text('Knihu'));krok(t,'kniha');
-    await klepni(t, find.byTooltip('Naskenovat čárový kód'));krok(t,'sken');
+    await ustal(t);
+    await klepni(t, find.text('Přidat'));
+    await klepni(t, find.text('Knihu'));
+    await klepni(t, find.byTooltip('Naskenovat čárový kód'));
     expect(find.text('Čárový kód'), findsOneWidget);
   }
 

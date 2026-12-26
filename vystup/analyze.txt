@@ -1,0 +1,12 @@
+Analyzing app...                                                
+
+   info • The import of 'uvod.dart' is unnecessary because all of the used elements are also provided by the import of 'trasy.dart'. Try removing the import directive • lib/obrazovky/blok.dart:14:8 • unnecessary_import
+   info • The parameter name 'a' doesn't match the name 'animation' in the overridden method. Try changing the name to 'animation' • lib/obrazovky/trasy.dart:120:67 • avoid_renaming_method_parameters
+   info • The parameter name 'b' doesn't match the name 'secondaryAnimation' in the overridden method. Try changing the name to 'secondaryAnimation' • lib/obrazovky/trasy.dart:120:88 • avoid_renaming_method_parameters
+   info • The import of 'dart:typed_data' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/foundation.dart'. Try removing the import directive • lib/pocitac/nahled.dart:1:8 • unnecessary_import
+warning • Unused import: '../prvky/prvky.dart'. Try removing the import directive • lib/pocitac/nahled.dart:12:8 • unused_import
+warning • Unused import: '../prvky/prvky.dart'. Try removing the import directive • lib/pocitac/seznamy.dart:8:8 • unused_import
+  error • The method 'otevriBlok' isn't defined for the type 'OdkazNaBlok'. Try correcting the name to the name of an existing method, or defining a method named 'otevriBlok' • lib/pocitac/seznamy.dart:37:18 • undefined_method
+  error • A value of type 'num' can't be assigned to a variable of type 'int'. Try changing the type of the variable, or casting the right-hand type to 'int' • lib/pocitac/stranka_bloku.dart:285:52 • invalid_assignment
+
+8 issues found. (ran in 13.3s)

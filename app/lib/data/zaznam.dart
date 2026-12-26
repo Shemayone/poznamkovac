@@ -75,6 +75,9 @@ enum DruhZdroje { soubor, fotky, odkaz, poznamka }
 
 typedef Soubor = ({String otisk, String nazev, int velikost});
 
+/// Odkud je stažená e-kniha a jakou má licenci.
+typedef Puvod = ({String nazev, String stranka, String licence});
+
 extension JeEpub on Soubor {
   bool get jeEpub => nazev.toLowerCase().endsWith('.epub');
 }
@@ -99,6 +102,17 @@ extension type Zdroj(Zaznam zaznam) implements Object {
     for (final s in _mapy(zaznam.data['soubory']))
       (otisk: _text(s['otisk']), nazev: _text(s['nazev']), velikost: s['velikost'] is int ? s['velikost']! as int : 0),
   ];
+  bool get jeEpub => druh == DruhZdroje.soubor && soubory.any((s) => s.nazev.toLowerCase().endsWith('.epub'));
+
+  /// Jen u e-knih, které stáhl server.
+  Puvod? get puvod => switch (zaznam.data['puvod']) {
+    final Map<Object?, Object?> p => (
+      nazev: _text(p['nazev']),
+      stranka: _text(p['stranka']),
+      licence: _text(p['licence']),
+    ),
+    _ => null,
+  };
 }
 
 const typKniha = 'kniha';

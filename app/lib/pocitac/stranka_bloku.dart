@@ -8,6 +8,7 @@ import '../data/pocitac.dart';
 import '../data/sklad.dart';
 import '../data/zaznam.dart';
 import '../main.dart';
+import '../obrazovky/eknihy.dart';
 import '../prvky/ekniha.dart';
 import '../prvky/prvky.dart';
 import '../prvky/vzhled.dart';
@@ -277,6 +278,14 @@ class _Hlavicka extends StatelessWidget {
               onPridat: w.onPodblok,
             ),
           ]),
+          if (blok.jeKniha)
+            Padding(
+              padding: const EdgeInsets.only(top: 16),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 560), child: EknihaUKnihy(blok)),
+              ),
+            ),
         ],
       ),
     );

@@ -6,6 +6,7 @@ import '../data/server.dart';
 import '../data/zaznam.dart';
 import '../main.dart';
 import '../obrazovky/ctecka.dart';
+import '../obrazovky/eknihy.dart';
 import '../obrazovky/uvod.dart';
 import '../obrazovky/zdroj.dart';
 import '../prvky/vzhled.dart';
@@ -167,7 +168,7 @@ class _ZdrojState extends State<_Zdroj> {
   Widget _tlacitka(BuildContext context, Soubor? s) {
     // Prohlížeč umí soubory, které sám nezobrazí, jen stáhnout. Ostatní zařízení je otevřou v jiné aplikaci.
     final otevrit = switch (_z.druh) {
-      DruhZdroje.odkaz => () => otevriOdkaz(context, _z.url),
+      DruhZdroje.odkaz => () => otevriStranku(context, _z.url),
       DruhZdroje.fotky when s != null => () => otevri<void>(context, ProhlizecFotek(_z.soubory, _index)),
       DruhZdroje.soubor when s != null && jeObrazek(s.nazev) => () => otevri<void>(context, ProhlizecFotek([s], 0)),
       DruhZdroje.soubor when s != null && _jePdf(s) && umiPdf => () => otevri<void>(context, ProhlizecPdf(s)),

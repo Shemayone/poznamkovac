@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../data/cteni.dart';
 import '../data/server.dart';
@@ -11,6 +10,7 @@ import '../prvky/prvky.dart';
 import '../prvky/vzhled.dart';
 import 'blok.dart';
 import 'ctecka.dart';
+import 'eknihy.dart';
 import 'pridat.dart';
 import 'uvod.dart';
 
@@ -86,7 +86,7 @@ class ZdrojObrazovka extends StatelessWidget {
                 SelectableText(z.url, style: const TextStyle(fontSize: 15)),
                 const SizedBox(height: 12),
                 FilledButton.icon(
-                  onPressed: () => otevriOdkaz(context, z.url),
+                  onPressed: () => otevriStranku(context, z.url),
                   icon: const Icon(Icons.open_in_new),
                   label: const Text('Otevřít stránku'),
                 ),
@@ -106,6 +106,7 @@ class ZdrojObrazovka extends StatelessWidget {
                   )
               else
                 for (final s in z.soubory) _RadekSouboru(s),
+              if (z.puvod case final p?) PuvodEknihy(p),
               const SizedBox(height: 24),
               const Text('Patří k blokům', style: nadpis),
               const SizedBox(height: 10),
@@ -122,14 +123,6 @@ class ZdrojObrazovka extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-Future<void> otevriOdkaz(BuildContext context, String url) async {
-  final u = Uri.tryParse(url);
-  final jde = u != null && (u.scheme == 'https' || u.scheme == 'http');
-  if (!jde || !await launchUrl(u, mode: LaunchMode.externalApplication)) {
-    if (context.mounted) hlaska(context, 'Stránku se nepodařilo otevřít.');
   }
 }
 

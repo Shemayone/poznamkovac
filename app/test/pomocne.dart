@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:poznamkovac/data/platforma.dart';
@@ -44,6 +45,10 @@ class ZkusebniServer {
   var rev = 0;
   var dostupny = true;
 
+  /// Odpověď na hledání e-knih a soubor, který server „stáhne z knihovny“.
+  var eknihy = <Map<String, Object?>>[];
+  Uint8List? eknihaVKnihovne;
+
   /// Zavolá se uprostřed synchronizace, než server odpoví.
   Future<void> Function()? behemSynchronizace;
 
@@ -53,6 +58,35 @@ class ZkusebniServer {
     final cesta = r.url.path;
     if (cesta == '/api/stav') return http.Response('{"verze":"test"}', 200);
     if (cesta == '/api/sync') return _sync(jsonDecode(r.body) as Map<String, Object?>);
+    http.Response json(Object o) => http.Response.bytes(utf8.encode(jsonEncode(o)), 200);
+    if (cesta == '/api/eknihy') return json({'eknihy': eknihy, 'pripravuje_se': false, 'nedostupne': false});
+    if (cesta == '/api/knihy') {
+      return json({
+        'knihy': [
+          {
+            'nazev': 'Máj',
+            'autori': ['Karel Hynek Mácha'],
+            'zdroj': 'Národní knihovna',
+            'ekniha': eknihy.firstOrNull,
+          },
+        ],
+        'nedostupne': <String>[],
+      });
+    }
+    if (cesta.startsWith('/api/eknihy/')) {
+      final data = eknihaVKnihovne;
+      if (data == null) return http.Response('{}', 502);
+      final otisk = sha256.convert(data).toString();
+      soubory[otisk] = data;
+      return json({
+        'otisk': otisk,
+        'soubor': 'Máj.epub',
+        'velikost': data.length,
+        'zdroj': 'Městská knihovna v Praze',
+        'stranka': 'https://www.mlp.cz/katalog/titul/1',
+        'licence': 'Volné dílo.',
+      });
+    }
     final otisk = cesta.split('/').last;
     if (r.method == 'PUT') {
       soubory[otisk] = r.bodyBytes;

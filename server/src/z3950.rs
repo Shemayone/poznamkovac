@@ -16,6 +16,7 @@ const ADRESA: &str = "aleph.nkp.cz:9991";
 const BAZE: &str = "NKC-UTF";
 const NEJVIC_ZAZNAMU: i64 = 50;
 const NEJVIC_BAJTU: usize = 8 * 1024 * 1024;
+const NEJVIC_ZANORENI: u8 = 16;
 
 const SADA_BIB1: &[u8] = &[0x2a, 0x86, 0x48, 0xce, 0x13, 0x03, 0x01];
 const MARC21: &[u8] = &[0x2a, 0x86, 0x48, 0xce, 0x13, 0x05, 0x0a];
@@ -165,6 +166,12 @@ fn cislo(b: &[u8]) -> anyhow::Result<i64> {
 /// Rozebere první prvek: značka, obsah a zbytek dat. Když ještě není celý, vrátí `None`.
 #[allow(clippy::type_complexity)]
 fn prvek(data: &[u8]) -> anyhow::Result<Option<(&[u8], &[u8], &[u8])>> {
+    prvek_v(data, 0)
+}
+
+#[allow(clippy::type_complexity)]
+fn prvek_v(data: &[u8], hloubka: u8) -> anyhow::Result<Option<(&[u8], &[u8], &[u8])>> {
+    ensure!(hloubka < NEJVIC_ZANORENI, "příliš zanořená odpověď");
     let Some(&prvni) = data.first() else { return Ok(None) };
     let mut i = 1;
     if prvni & 0x1f == 0x1f {
@@ -180,6 +187,19 @@ fn prvek(data: &[u8]) -> anyhow::Result<Option<(&[u8], &[u8], &[u8])>> {
     let znacka = &data[..i];
     let Some(&d) = data.get(i) else { return Ok(None) };
     i += 1;
+    if d == 0x80 {
+        // Délka není uvedená: obsah tvoří celé prvky a končí dvěma nulami.
+        ensure!(prvni & 0x20 != 0, "nepodporovaná délka");
+        let mut zbytek = &data[i..];
+        loop {
+            if let Some(dal) = zbytek.strip_prefix(&[0, 0]) {
+                let konec = data.len() - zbytek.len();
+                return Ok(Some((znacka, &data[i..konec], dal)));
+            }
+            let Some((_, _, dal)) = prvek_v(zbytek, hloubka + 1)? else { return Ok(None) };
+            zbytek = dal;
+        }
+    }
     let delka = if d < 0x80 {
         usize::from(d)
     } else {
@@ -216,7 +236,7 @@ fn najdi<'a>(mut data: &'a [u8], hledana: &[u8]) -> anyhow::Result<Option<&'a [u
 
 /// Najde záznamy zabalené v typu EXTERNAL (0x28), ať jsou zanořené jakkoli.
 fn posbirej_marc(data: &[u8], do_: &mut Vec<Vec<u8>>, hloubka: u8) -> anyhow::Result<()> {
-    ensure!(hloubka < 12, "příliš zanořená odpověď");
+    ensure!(hloubka < NEJVIC_ZANORENI, "příliš zanořená odpověď");
     prvky(data, |znacka, obsah| {
         if znacka == [0x28] {
             if najdi(obsah, &[0x06])? == Some(MARC21)
@@ -382,6 +402,22 @@ mod tests {
         let mut nalezene = Vec::new();
         posbirej_marc(&odpoved, &mut nalezene, 0).unwrap();
         assert_eq!(nalezene, vec![kosek(), kosek()]);
+    }
+
+    #[test]
+    fn odpoved_bez_uvedene_delky() {
+        let bez_delky = |z: &[u8], obsah: &[u8]| [z, &[0x80], obsah, &[0, 0]].concat();
+        let externi = bez_delky(&[0x28], &[ber(&[0x06], MARC21), ber(&[0x81], &kosek())].concat());
+        let zprava = bez_delky(&[0xb9], &bez_delky(&[0xbc], &bez_delky(&[0x30], &externi)));
+        for i in 0..zprava.len() {
+            assert_eq!(prvek(&zprava[..i]).unwrap(), None, "{i}");
+        }
+        let (znacka, obsah, zbytek) = prvek(&zprava).unwrap().unwrap();
+        assert_eq!((znacka, zbytek), (&[0xb9][..], &[][..]));
+        let mut nalezene = Vec::new();
+        posbirej_marc(obsah, &mut nalezene, 0).unwrap();
+        assert_eq!(nalezene, vec![kosek()]);
+        assert!(prvek(&[0x30, 0x80].repeat(1000)).is_err());
     }
 
     #[test]

@@ -11,7 +11,6 @@ import '../prvky/prvky.dart';
 import '../prvky/vzhled.dart';
 import 'pridat.dart';
 import 'trasy.dart';
-import 'uvod.dart';
 import 'zdroj.dart';
 
 class BlokObrazovka extends StatefulWidget {

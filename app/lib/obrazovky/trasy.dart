@@ -117,8 +117,14 @@ class TrasaOkna<T> extends PageRoute<T> with MaterialRouteTransitionMixin<T> {
   Duration get reverseTransitionDuration => pres ? transitionDuration : super.reverseTransitionDuration;
 
   @override
-  Widget buildTransitions(BuildContext context, Animation<double> a, Animation<double> b, Widget child) =>
-      pres ? FadeTransition(opacity: a, child: child) : super.buildTransitions(context, a, b, child);
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => pres
+      ? FadeTransition(opacity: animation, child: child)
+      : super.buildTransitions(context, animation, secondaryAnimation, child);
 }
 
 /// Název v záhlaví karty prohlížeče a v záložkách.

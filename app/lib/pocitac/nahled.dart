@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,7 +7,6 @@ import '../data/zaznam.dart';
 import '../main.dart';
 import '../obrazovky/uvod.dart';
 import '../obrazovky/zdroj.dart';
-import '../prvky/prvky.dart';
 import '../prvky/vzhled.dart';
 import 'rozlozeni.dart';
 import 'seznamy.dart';

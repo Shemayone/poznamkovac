@@ -279,7 +279,7 @@ class _Mrizka extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, o) {
       final nejmin = 170 * zvetseni(context);
-      final sloupcu = ((o.maxWidth + _mezera) / (nejmin + _mezera)).floor().clamp(1, max(1, policka.length));
+      final sloupcu = ((o.maxWidth + _mezera) / (nejmin + _mezera)).floor().clamp(1, policka.length);
       return Column(
         children: [
           for (var i = 0; i < policka.length; i += sloupcu)

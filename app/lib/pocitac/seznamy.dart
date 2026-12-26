@@ -5,8 +5,8 @@ import '../main.dart';
 import '../obrazovky/pridat.dart';
 import '../obrazovky/typy.dart';
 import '../obrazovky/uvod.dart';
-import '../prvky/prvky.dart';
 import '../prvky/vzhled.dart';
+import 'ram.dart';
 import 'rozlozeni.dart';
 
 /// Bílá karta, ze kterých se skládá rozložení pro PC. Tab ji projde celou, než skočí na další.

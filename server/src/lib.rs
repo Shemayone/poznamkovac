@@ -1,6 +1,7 @@
 pub mod db;
 pub mod knihy;
 pub mod soubory;
+mod z3950;
 
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};

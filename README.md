@@ -16,7 +16,7 @@ Kniha je další typ bloku, navázaný na dílo a autora.
 
 1. **Knihy a poznámky**
    - přidání podle názvu nebo ISBN, případně skenem čárového kódu; starší knihy ISBN nemají, proto musí fungovat i hledání podle názvu
-   - údaje z katalogu Národní knihovny ČR (Z39.50, dotazuje se backend), záložně Open Library a Google Books
+   - údaje z katalogu Národní knihovny ČR (Z39.50, dotazuje se backend), doplňkově Open Library
    - poznámky k tištěné knize s ručně zadaným číslem strany
 2. **Čtečka EPUB**
    - offline čtení, záložky, velikost písma, režimy Den / Sépie / Noc, import vlastních EPUB souborů
@@ -30,11 +30,11 @@ Kniha je další typ bloku, navázaný na dílo a autora.
 
 - bloky s vlastními typy a poli, nadbloky a podbloky
 - zdroje: soubory, fotky, odkazy a poznámky, jeden zdroj může patřit k více blokům
-- knihy podle názvu nebo ISBN (Open Library, Google Books) i ručně, poznámky s číslem strany
+- knihy podle názvu nebo ISBN (katalog Národní knihovny ČR, Open Library) i ručně, poznámky s číslem strany
 - hledání bez ohledu na háčky a čárky
 - všechno funguje offline, zařízení se dorovnávají přes vlastní server
 
-Zatím chybí: čtečka EPUB, stahování volných e-knih, katalog Národní knihovny, sken čárového kódu a rozložení pro PC podle mockupu.
+Zatím chybí: čtečka EPUB, stahování volných e-knih, sken čárového kódu a rozložení pro PC podle mockupu.
 
 ## Obsah
 

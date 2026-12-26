@@ -5,6 +5,8 @@ use std::time::Duration;
 use serde::Serialize;
 use serde_json::Value;
 
+use crate::z3950;
+
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 pub struct Kniha {
     pub nazev: String,
@@ -60,10 +62,11 @@ impl Katalogy {
 
     pub async fn hledej(&self, dotaz: &str) -> Vysledek {
         let kod = isbn(dotaz);
-        let (google, open) = tokio::join!(self.google(dotaz, kod.as_deref()), self.open_library(dotaz, kod.as_deref()));
+        let (narodni, open) =
+            tokio::join!(z3950::hledej(dotaz, kod.as_deref()), self.open_library(dotaz, kod.as_deref()));
         let mut nedostupne = Vec::new();
         let mut knihy = Vec::new();
-        for (jmeno, vysledek) in [("Google Books", google), ("Open Library", open)] {
+        for (jmeno, vysledek) in [("Národní knihovna", narodni), ("Open Library", open)] {
             match vysledek {
                 Ok(k) => knihy.extend(k),
                 Err(e) => {
@@ -77,17 +80,6 @@ impl Katalogy {
 
     async fn json(&self, url: &str, parametry: &[(&str, &str)]) -> anyhow::Result<Value> {
         Ok(self.klient.get(url).query(parametry).send().await?.error_for_status()?.json().await?)
-    }
-
-    async fn google(&self, dotaz: &str, kod: Option<&str>) -> anyhow::Result<Vec<Kniha>> {
-        let q = kod.map_or_else(|| dotaz.to_owned(), |k| format!("isbn:{k}"));
-        let v = self
-            .json(
-                "https://www.googleapis.com/books/v1/volumes",
-                &[("q", q.as_str()), ("maxResults", "20"), ("printType", "books"), ("country", "CZ")],
-            )
-            .await?;
-        Ok(cti_google(&v))
     }
 
     async fn open_library(&self, dotaz: &str, kod: Option<&str>) -> anyhow::Result<Vec<Kniha>> {
@@ -108,30 +100,6 @@ fn text(v: &Value) -> Option<String> {
 
 fn texty(v: &Value) -> Vec<String> {
     v.as_array().into_iter().flatten().filter_map(text).collect()
-}
-
-fn cti_google(v: &Value) -> Vec<Kniha> {
-    let polozky = v["items"].as_array().into_iter().flatten();
-    polozky
-        .filter_map(|p| {
-            let i = &p["volumeInfo"];
-            let nazev = text(&i["title"])?;
-            let kody = i["industryIdentifiers"].as_array().into_iter().flatten();
-            let mut kody: Vec<_> = kody.filter_map(|k| isbn(k["identifier"].as_str()?)).collect();
-            kody.sort_by_key(|k| std::cmp::Reverse(k.len()));
-            Some(Kniha {
-                nazev: match text(&i["subtitle"]) {
-                    Some(pod) => format!("{nazev}: {pod}"),
-                    None => nazev,
-                },
-                autori: texty(&i["authors"]),
-                nakladatel: text(&i["publisher"]),
-                rok: text(&i["publishedDate"]).map(|d| d.chars().take(4).collect()),
-                isbn: kody.into_iter().next(),
-                zdroj: "Google Books",
-            })
-        })
-        .collect()
 }
 
 /// Open Library vrací dílo, ne konkrétní vydání. Rok a nakladatele proto bereme jen tehdy,
@@ -182,23 +150,6 @@ mod tests {
     }
 
     #[test]
-    fn google_i_neuplny_zaznam() {
-        let v = json!({ "items": [
-            { "volumeInfo": { "title": "Kytice", "authors": ["Karel Jaromír Erben"], "publishedDate": "2009-05-01",
-                "industryIdentifiers": [{ "type": "OTHER", "identifier": "UOM:1" },
-                    { "type": "ISBN_13", "identifier": "9788024711164" }] } },
-            { "volumeInfo": { "title": "Bez autora" } },
-            { "volumeInfo": {} }
-        ]});
-        let k = cti_google(&v);
-        assert_eq!(k.len(), 2);
-        assert_eq!(k[0].rok.as_deref(), Some("2009"));
-        assert_eq!(k[0].isbn.as_deref(), Some("9788024711164"));
-        assert!(k[1].autori.is_empty());
-        assert!(cti_google(&json!({ "totalItems": 0 })).is_empty());
-    }
-
-    #[test]
     fn open_library_nehada_vydani() {
         let v = json!({ "docs": [
             { "title": "Babička", "author_name": ["Božena Němcová"], "first_publish_year": 1855, "publisher": ["A", "B"] },
@@ -212,8 +163,8 @@ mod tests {
     #[test]
     fn stejna_kniha_ze_dvou_katalogu_je_jednou() {
         let k = |zdroj| Kniha { nazev: "Máj".into(), isbn: Some("9788024711164".into()), zdroj, ..Default::default() };
-        let v = bez_dvojniku(vec![k("Google Books"), k("Open Library")]);
+        let v = bez_dvojniku(vec![k("Národní knihovna"), k("Open Library")]);
         assert_eq!(v.len(), 1);
-        assert_eq!(v[0].zdroj, "Google Books");
+        assert_eq!(v[0].zdroj, "Národní knihovna");
     }
 }

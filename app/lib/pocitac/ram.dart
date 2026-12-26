@@ -316,7 +316,10 @@ class _Lista extends StatelessWidget {
                     children: [
                       Expanded(child: Align(alignment: Alignment.centerLeft, child: logo)),
                       const SizedBox(width: 12),
-                      Flexible(child: _Stav(sklad)),
+                      ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: o.maxWidth * 0.4),
+                        child: _Stav(sklad),
+                      ),
                       const SizedBox(width: 12),
                       pridat,
                     ],
@@ -381,6 +384,8 @@ class _Nabidka extends StatelessWidget {
   Widget build(BuildContext context) {
     final sklad = SkladScope.of(context);
     final posledni = sklad.posledni.take(5).toList();
+    // S velkým písmem by se název a typ vedle sebe nevešly.
+    final podSebou = zvetseni(context) > 1.3;
 
     Widget nadpisek(String t) => Padding(
       padding: const EdgeInsets.fromLTRB(6, 0, 0, 8),
@@ -460,15 +465,21 @@ class _Nabidka extends StatelessWidget {
                       onTap: () => otevriBlok(context, b.id),
                       children: [
                         Expanded(
-                          child: Text(
-                            b.nazev,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                b.nazev,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                              ),
+                              if (podSebou) Text(sklad.typ(b.typ)?.nazev ?? '', style: drobny.copyWith(fontSize: 12)),
+                            ],
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        ConstrainedBox(
+                        if (!podSebou) const SizedBox(width: 8),
+                        if (!podSebou) ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 90),
                           child: Text(
                             sklad.typ(b.typ)?.nazev ?? '',
